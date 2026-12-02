@@ -10,6 +10,11 @@
 | Evidence basis | Direct runtime probes on 2026-12-02; installed package metadata; probe artifacts in `/data/data/com.termux/files/usr/tmp/opencode/` |
 | Related | `TOOLCHAIN_AUDIT.md`, `BUILD_COMPATIBILITY.md`, `FOUNDATION_REMEDIATION_PLAN.md`, `../architecture/TOOL_AND_BROWSER_ARCHITECTURE.md` |
 
+> **Post-audit status (2026-12-02):** this audit describes the pre-remediation browser toolchain.
+> Phase 1 did not change the Android browser limitations: Playwright remains unsupported locally
+> and Linux CI remains authoritative for E2E. See `PHASE_1_IMPLEMENTATION_REPORT.md` and
+> `BUILD_AND_CI_RUNBOOK.md`.
+
 > **Evidence rule:** installation is not capability. A library is marked working only where it
 > controlled or inspected a real Chromium session. A browser tab is not a browser process, and a
 > browser process is not five independent browsers.

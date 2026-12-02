@@ -10,6 +10,12 @@
 | Evidence basis | Direct build probes on 2026-12-02 using the installed `toolbox/node_modules`; `TOOLCHAIN_AUDIT.md` |
 | Related | `TOOLCHAIN_AUDIT.md`, `BROWSER_CAPABILITY_AUDIT.md`, `FOUNDATION_REMEDIATION_PLAN.md` |
 
+> **Post-audit status (2026-12-02):** this audit describes the pre-remediation workspace. Phase 1
+> then pinned TypeScript `5.9.3`, installed `typescript-eslint`, and passed type-check and
+> `next build --webpack` in the real application. See `PHASE_1_IMPLEMENTATION_REPORT.md` and
+> `BUILD_AND_CI_RUNBOOK.md`. The TypeScript 7 and Turbopack failures below remain accurate for
+> those tools; they are no longer the selected Phase 1 build path.
+
 > **Bottom line:** the Next.js 16 / React 19 / webpack toolchain can compile and serve this
 > application shape on Android. The installed TypeScript 7 compiler cannot run on Android, so a
 > TypeScript production build and `tsc --noEmit` currently fail. Turbopack also cannot run on

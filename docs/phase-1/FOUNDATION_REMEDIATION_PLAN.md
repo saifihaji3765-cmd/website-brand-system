@@ -3,16 +3,18 @@
 | Field | Value |
 |---|---|
 | Document ID | P1A-04 |
-| Version | 1.0 — Phase 1A |
+| Version | 1.1 — post-implementation status |
 | Date | 2026-12-02 |
-| Status | **PROPOSED — no changes may be made until owner approval** |
+| Status | **APPROVED AND IMPLEMENTED — Phase 1 authorisation; CI run and independent acceptance pending** |
 | Scope | Toolchain, repository, build, CI, browser and quality remediation before Phase 1 implementation |
 | Evidence basis | `TOOLCHAIN_AUDIT.md`, `BUILD_COMPATIBILITY.md`, `BROWSER_CAPABILITY_AUDIT.md` |
 | Related | `../CAPABILITY_MATRIX.md`, `../ARCHITECTURE_DECISIONS.md` (ADR-009), `../IMPLEMENTATION_ROADMAP.md` |
 
-> **Stop rule:** this document is a plan only. No package was installed, removed or downgraded; no
-> repository was initialised; no application code or configuration was created; no credentials were
-> used. Each change below requires explicit owner approval.
+> **Status rule:** this document is retained as the approved remediation plan. Gates 1–4 and the
+> local portion of Gate 3 were executed; Gate 5 (CI run) and Gate 7 (independent review) are not
+> complete. Current evidence is in `PHASE_1_IMPLEMENTATION_REPORT.md`,
+> `BUILD_AND_CI_RUNBOOK.md` and `BACKUP_AND_RECOVERY.md`. The original approval text below is
+> historical.
 
 ---
 

@@ -248,34 +248,38 @@ review (not recommended for launch).
 
 ## ADR-009 — TypeScript/build strategy on Android
 
-**Status:** OPEN — **blocking Phase 1**
+**Status:** ACCEPTED — 2026-12-02 (Phase 1 authorisation)
 
 **Context:** TypeScript 7.0.2 fails on Android/ARM64 because
 `@typescript/typescript-android-arm64` is missing. Next.js Turbopack is unsupported on
-android/arm64; a webpack build succeeds only before `tsconfig.json` exists, then fails invoking
-`tsc`. Playwright is also unsupported.
+android/arm64. Playwright is also unsupported.
 
-**Decision (proposed):** Make Linux CI authoritative for typecheck and production build. Locally,
-either pin a pure-JS TypeScript 5.x release (requires an approved package change) or run
-typechecking only in CI and keep local checks limited to lint/format/unit tests.
+**Decision:** Pin **TypeScript `5.9.3` exactly** in the root and both workspaces. Build with
+`next build --webpack` locally and in Phase 1 CI. Linux CI is authoritative for clean-checkout
+type-check, production build and Playwright E2E. Do not set `ignoreBuildErrors`, do not mix a local
+TypeScript 7 with CI TypeScript 5.9.3, and do not add an unofficial Android compiler binary.
+Turbopack may replace webpack only after Android support and build parity are proven.
 
 **Consequences**
 
-- No merge without a green CI typecheck/build.
-- Android remains a development/orchestration client.
-- Package changes require owner approval; no installs in Phase 0.
-- Playwright E2E/axe run in Linux CI; local CDP harness covers smoke tests.
+- Android remains a development and orchestration client, not a production host.
+- Local type-check and webpack build now pass; Linux CI remains required before merge.
+- Playwright E2E and axe run in Linux CI; the local CDP harness covers manual smoke checks.
+- Dependency pins and the lockfile must stay aligned across local and CI.
 
 **Alternatives**
 
-- Pure-JS TS 5.x locally (works but diverges from TS 7; needs pinning).
-- CI-only typecheck (simple, slower feedback).
-- Replace the stack (rejected; the stack is not the problem).
-- Android-only workarounds (rejected; non-reproducible).
+- CI-only typecheck (slower local feedback; not selected).
+- Retain TypeScript 7 (blocked by the missing Android native package; rejected).
+- Replace Next.js/React (rejected; the stack is not the problem).
+- Patch or vendor a TypeScript Android binary (rejected; non-reproducible and unsupported).
 
-**Evidence:** reproduced `tsc` failure and Next build failure on 2026-12-02.
+**Evidence:** `tsc --version` → `5.9.3`; isolated fixture type-check passed; `npm run typecheck`
+passed in both workspaces; `next build --webpack` compiled, ran TypeScript and generated 3/3 static
+pages on 2026-12-02. The Linux workflow is defined but unrun.
 
-**Links:** `TOOL_AND_BROWSER_ARCHITECTURE.md` §3.3, `DEPLOYMENT_AND_HOSTING.md` §6.1.
+**Links:** `TOOL_AND_BROWSER_ARCHITECTURE.md` §3.3, `DEPLOYMENT_AND_HOSTING.md` §6.1,
+`docs/phase-1/BUILD_AND_CI_RUNBOOK.md`, `docs/phase-1/PHASE_1_IMPLEMENTATION_REPORT.md`.
 
 ---
 
@@ -292,7 +296,7 @@ portal in one deployable app.
 
 - One app with route groups for public/portal isolation.
 - Server components reduce client JS; 3D must be a client-only lazy boundary.
-- Build depends on ADR-009 resolution.
+- Build strategy is resolved by ADR-009 for Phase 1 (TypeScript 5.9.3 + webpack); Linux CI is still required for clean-checkout proof.
 - Framework upgrades are a maintenance cost.
 
 **Alternatives:** Remix/React Router, Astro + islands, SvelteKit, plain Vite SPA (weaker SSR/SEO).
@@ -796,6 +800,52 @@ without secrets, internal prompts or other-customer data.
 speculative customer messaging.
 
 **Links:** `SECURITY_AND_APPROVALS.md` §17, `MONITORING_AND_REPORTING.md` §13.1, `CUSTOMER_CHATBOT_AND_SUPPORT.md` §10.
+
+---
+
+## ADR-034 — Phase 1 persistence, audit and authority foundation
+
+**Status:** ACCEPTED — 2026-12-02 (Phase 1 authorisation)
+
+**Context:** Phase 1 needed a reproducible development store and enforceable records for agents,
+policies, actions, restricted authorization, audit, incidents and health. The production database
+provider and ORM remain unresolved.
+
+**Decision:**
+
+- Use SQLite through Node's built-in `node:sqlite` as the development store.
+- Use plain SQL migrations with SHA-256 checksums, per-migration transactions and a
+  `schema_migrations` table; no ORM in Phase 1.
+- Enable WAL, foreign keys and a busy timeout for file databases.
+- Store audit events, agent actions and health events with append-only triggers.
+- Enforce policy approval independence, agent tool/scope limits, retry bounds, single-use
+  hash-bound authorization and verification-before-incident-resolution in both application logic
+  and database constraints.
+- Treat SQLite as a development-only store; PostgreSQL portability, production encryption, access
+  control, retention and point-in-time recovery are separate future decisions.
+
+**Consequences**
+
+- Phase 1 has a working, tested schema without committing to an unselected production provider.
+- Append-only evidence fails closed against application-level update/delete attempts.
+- A production relational target still requires a dialect-specific migration and parity tests.
+- The `tasks` table is not a job queue; queue runtime and restart semantics remain future work.
+
+**Alternatives**
+
+- Adopt PostgreSQL and an ORM immediately (rejected: provider, hosting and cost are unresolved).
+- Use a third-party SQLite package or ORM (rejected for Phase 1: extra native dependency risk on
+  Android; `node:sqlite` is sufficient and already verified).
+- Store audit only in application logs (rejected: not queryable, not append-only at the database).
+- Allow agents to execute class B actions after owner authorization (rejected: violates the
+  operating policy; owners authorize, a separate approved executor performs).
+
+**Evidence:** migration, schema-integrity, policy-authorization, audit, incident, health and backup
+tests pass (7 files / 32 tests); local migration and production webpack build pass on 2026-12-02.
+
+**Links:** `AUTONOMOUS_OPERATING_POLICY.md`, `DATABASE_AND_STORAGE.md`,
+`SECURITY_AND_APPROVALS.md`, `docs/phase-1/DATABASE_SCHEMA_REFERENCE.md`,
+`docs/phase-1/SECURITY_FOUNDATION.md`.
 
 ---
 

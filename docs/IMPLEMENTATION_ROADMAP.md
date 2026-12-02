@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | PLAN-01 |
-| Version | 1.1 — Phase 1A operating-policy revision |
+| Version | 1.2 — Phase 1 implementation status |
 | Date | 2026-12-02 |
-| Status | Draft for owner approval |
+| Status | Phase 1 foundation implemented; Linux CI and independent acceptance pending |
 | Basis | `CAPABILITY_MATRIX.md`, verified tooling, architecture decisions, `AUTONOMOUS_OPERATING_POLICY.md` |
 | Operating model | Policy-bounded autonomous agents; payment authorization is the only routine owner gate |
 | Rule | No phase starts before its prerequisites and exit evidence exist |
@@ -126,24 +126,45 @@ because the verified Android toolchain cannot currently typecheck or build the p
 | 1.10 | Test base | Vitest config, fixtures, ephemeral test DB, first tests for validation/state machines/pricing rules | QA-01 |
 | 1.11 | Evidence store schema | Research evidence and audit tables; no collection yet | RSC-06 |
 
+**Implementation status (2026-12-02)**
+
+The authorised Phase 1 foundation scope is implemented. The table below distinguishes what was
+exercised from what remains deferred; no deferred row is claimed complete.
+
+| # | Workstream | Status |
+|---|---|---|
+| 1.1 | Repository and CI | **PARTIAL** — Git baseline, scripts and lockfile done; CI workflow defined but never run; branch protection absent |
+| 1.2 | Local toolchain | **DONE** — TypeScript 5.9.3 exact; webpack type-check/build pass on Android |
+| 1.3 | Configuration | **PARTIAL** — typed fail-fast config and `.env.example`; no secret manager |
+| 1.4 | Database | **PARTIAL** — nine foundation tables, WAL/FK and migration tests; no service-level/role seed, identity, forms, files |
+| 1.5 | Storage | **DEFERRED** — outside the authorised Phase 1 scope |
+| 1.6 | Jobs | **DEFERRED** — `tasks` table exists; no worker, claim loop or restart test |
+| 1.7 | Observability base | **PARTIAL** — logger, request IDs, redaction and health done; no `tool_health`, `usage_records` or log store |
+| 1.8 | Security base | **PARTIAL** — append-only audit and authority engine; no role tables, review checklist or CI secret scan |
+| 1.9 | Agent control plane | **PARTIAL** — agent/policy/tool-scope schema and enforcement; no tool registry or gateway runtime |
+| 1.10 | Test base | **DONE** — Vitest, ephemeral DB, 7 files / 32 tests |
+| 1.11 | Evidence store schema | **DEFERRED** — outside the authorised Phase 1 scope |
+
 **Exit criteria**
 
-- [ ] CI is authoritative and green on a clean checkout (Linux).
-- [ ] Local development path is documented and reproducible, including the TypeScript workaround.
-- [ ] Fresh database migrates to head; re-running migrations is a no-op.
-- [ ] Five service levels and roles are seeded from locked reference data.
-- [ ] A file round-trips through the storage adapter with SHA-256 and no public path.
-- [ ] A job survives process restart and does not duplicate its side effect.
-- [ ] Logs contain request IDs and no secrets.
-- [ ] Audit table rejects updates/deletes.
-- [ ] Test suite runs in CI with at least the critical domain rules covered.
-- [ ] No AI, email, payment or deploy integration is enabled.
+- [ ] CI is authoritative and green on a clean checkout (Linux). — **Not met:** workflow unrun.
+- [x] Local development path is documented and reproducible, including the TypeScript decision.
+- [x] Fresh database migrates; re-running migrations is a no-op.
+- [ ] Five service levels and roles are seeded from locked reference data. — **Deferred:** not in the authorised Phase 1 scope.
+- [ ] A file round-trips through the storage adapter with SHA-256 and no public path. — **Deferred:** storage not built.
+- [ ] A job survives process restart and does not duplicate its side effect. — **Deferred:** queue not built.
+- [x] Logs contain request IDs and no secrets.
+- [x] Audit table rejects updates/deletes.
+- [ ] Test suite runs in CI with at least the critical domain rules covered. — **Partly met:** local suite passes; CI unrun.
+- [x] No AI, email, payment or deploy integration is enabled.
 
 **Explicit deferrals**
 
 - Playwright E2E and axe run in Linux CI (can start here, required by Phase 2 exit).
 - Real authentication (Phase 5) — Phase 1 only creates schema.
 - Research collection (Phase 8) — Phase 1 only creates evidence schema.
+- Storage adapter, durable job queue, service-level/role seed, and evidence-store schema — deferred
+  beyond the authorised Phase 1 foundation work.
 
 **Risks**
 
@@ -603,10 +624,10 @@ No headcount, calendar duration or budget is assumed or promised here.
 
 | Decision | ADR | Owner | Blocks |
 |---|---|---|---|
-| TypeScript/build strategy | ADR-009 | Engineering | CI, build, tests |
-| Repository and CI provider | ADR-009 / H7 | Owner | Phase 1 |
-| Package-change approval | ADR-009 | Owner | Local toolchain |
-| Database/ORM approach | ADR-014/015 | Architecture | Schema work |
+| TypeScript/build strategy | ADR-009 — accepted | Engineering | Resolved: TS 5.9.3 + webpack; CI run pending |
+| Repository and CI provider | H7 | Owner | Remote and first CI run still required |
+| Package-change approval | ADR-009 — accepted | Owner | Granted for Phase 1 pins |
+| Database/ORM approach | ADR-034 — accepted for Phase 1 | Architecture | Plain SQL + `node:sqlite`; production target open |
 | Brand/legal/hosting start | ADR-008/021 / U1/U5/U9 | Owner | Phase 2 |
 | Autonomy policy, mandates and escalation matrix | ADR-031/032 / AOP1–AOP10 | Owner (+ guardian/legal) | Phase 7 |
 | Payment authorization thresholds and adapter | ADR-032 / SEC11 | Owner + guardian/legal | Phase 5–6 |

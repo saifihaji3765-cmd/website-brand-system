@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | Document ID | AUDIT-01 |
-| Version | 1.2 — Phase 1A operating-policy dependency alignment |
+| Version | 1.3 — Phase 1 implementation evidence |
 | Date | 2026-12-02 |
 | Scope | Business, product, engineering, security and operations capabilities |
 | Basis | Direct runtime probes on 2026-12-02 + Phase 1A toolchain/browser evidence + architecture design in `docs/architecture/` |
 | Total capabilities | 101 |
 | Verified today | 7 |
-| Status change in this revision | None. Capability statuses are unchanged; only dependencies/required behaviour were aligned to the autonomous operating policy. |
+| Status change in this revision | FND-03/06/08/09, SEC-05/06, DEP-02/05 raised to PARTIAL on exercised Phase 1 evidence; no capability is claimed production-ready. |
 
 > **Reading rule:** a capability is **VERIFIED** only when it was exercised in this environment and
 > the evidence is recorded. A package in `package.json`, a manifest entry, or a design document is
@@ -34,7 +34,7 @@ complete service; **P2** important after launch; **P3** later/optional.
 
 | Domain | Count | VERIFIED | PARTIAL | PLANNED | MISSING | BLOCKED |
 |---|---:|---:|---:|---:|---:|---:|
-| FND — Platform foundation | 9 | 2 | 0 | 3 | 3 | 1 |
+| FND — Platform foundation | 9 | 2 | 4 | 2 | 1 | 0 |
 | IAM — Identity and access | 6 | 0 | 0 | 2 | 4 | 0 |
 | WEB — Public site and brand experience | 9 | 0 | 0 | 0 | 9 | 0 |
 | SVC — Service catalog and selection | 4 | 0 | 0 | 4 | 0 | 0 |
@@ -47,18 +47,18 @@ complete service; **P2** important after launch; **P3** later/optional.
 | AGT — Agent operating system | 5 | 0 | 0 | 5 | 0 | 0 |
 | SUP — AI assistant and support | 6 | 0 | 1 | 2 | 1 | 2 |
 | QA — Quality and delivery | 6 | 1 | 3 | 1 | 1 | 0 |
-| SEC — Security and compliance | 7 | 0 | 0 | 5 | 2 | 0 |
-| DEP — Deployment and hosting | 6 | 0 | 0 | 2 | 4 | 0 |
+| SEC — Security and compliance | 7 | 0 | 2 | 3 | 2 | 0 |
+| DEP — Deployment and hosting | 6 | 0 | 2 | 2 | 2 | 0 |
 | MON — Monitoring and reporting | 5 | 0 | 0 | 1 | 4 | 0 |
-| **Total** | **101** | **7** | **4** | **45** | **41** | **4** |
+| **Total** | **101** | **7** | **12** | **42** | **37** | **3** |
 
 ## 3. Critical-path view
 
 The launch path cannot complete while these remain unimplemented:
 
 ```
-FND-09 build/typecheck (BLOCKED)
-   └── DEP-02 CI (MISSING)
+FND-09 build/typecheck (PARTIAL: local Android build/typecheck pass; CI unrun)
+   └── DEP-02 CI (PARTIAL: workflow defined; no provider or run)
           ├── QA-03 E2E (PARTIAL: CDP control verified, journeys absent)
           ├── QA-04 axe (PARTIAL: CDP injection verified, route gate absent)
           └── WEB-09 performance gate (MISSING)
@@ -83,13 +83,13 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | FND-01 | Local Node.js runtime | Server-side JS runtime for dev, tools and workers | Node 24 with ESM, fetch, crypto, `node:sqlite` | — | — | Node 24.22.3 | No secrets in code | Version and smoke script run | **VERIFIED** | P0 | 0 | `node --version` → v24.22.3 on 2026-12-02 |
 | FND-02 | Relational store + FTS5 | SQLite with FTS5 for dev data and KB retrieval | Create tables, WAL mode, FTS index/query, FK on | FND-01 | — | `node:sqlite` | DB outside web root; synthetic dev data | FTS5 table created and queried | **VERIFIED** | P0 | 0 | In-memory probe returned 1 FTS row; disk durability untested |
-| FND-03 | Schema and migrations | Versioned, checksummed schema for all domains | Ordered migrations; rollback where possible; no drift | FND-02, `DATABASE_AND_STORAGE.md` | — | Migration runner (TBD) | Migration creds separate from runtime | Fresh DB migrates to head; re-run no-op | PLANNED | P0 | 1 | Design only; no migrations |
+| FND-03 | Schema and migrations | Versioned, checksummed schema for all domains | Ordered migrations; rollback where possible; no drift | FND-02, `DATABASE_AND_STORAGE.md` | — | `node:sqlite` runner | Migration creds separate from runtime | Fresh DB migrates to head; re-run no-op | **PARTIAL** | P0 | 1 | Phase 1 migration applied, re-run no-op, checksum mismatch and failed-migration rollback tested (3 tests); nine foundation tables only, not all domains |
 | FND-04 | PostgreSQL portability | Production relational target | Portable SQL, UUIDs, JSONB mapping, FTS abstraction | FND-03 | — | Postgres (TBD) | Encrypted; least-privilege roles | Schema migrates; parity tests pass | PLANNED | P1 | 8 | Provider not selected |
-| FND-05 | Durable job queue | Background jobs for email, AI, research, reports | Claim/lock, retries, backoff, dead letter, idempotency | FND-03 | A01 | DB queue | Job payloads redacted; scoped | Survives restart; no duplicate side effects | PLANNED | P0 | 1 | Design only |
-| FND-06 | Structured logging | Correlated, redacted application logs | JSON logs, request IDs, levels, redaction | FND-01 | — | Log store (TBD) | No secrets/PII; retention set | Line contains request ID, no token | MISSING | P0 | 1 | No logger |
+| FND-05 | Durable job queue | Background jobs for email, AI, research, reports | Claim/lock, retries, backoff, dead letter, idempotency | FND-03 | A01 | DB queue | Job payloads redacted; scoped | Survives restart; no duplicate side effects | PLANNED | P0 | 1 | Phase 1 adds a `tasks` table with idempotency/retry bounds; no worker, claim loop or scheduler |
+| FND-06 | Structured logging | Correlated, redacted application logs | JSON logs, request IDs, levels, redaction | FND-01 | — | Log store (TBD) | No secrets/PII; retention set | Line contains request ID, no token | **PARTIAL** | P0 | 1 | JSON logger, request-ID child logger and recursive redaction tested; no log store, shipping or retention |
 | FND-07 | Storage adapter | Local files now, object storage later | Put/get/delete, signed access, checksum, quota | FND-01 | — | Local FS / S3 (TBD) | Private bucket; no public listing | Round-trip with SHA-256 and scoped URL | MISSING | P0 | 1 | Raw filesystem only |
-| FND-08 | Typed configuration | Validate environment per deployment | Fail fast on missing/invalid config; dev/prod separation | FND-01 | — | Env schema | Secrets only from env/secret store | Refuses to start with missing config | MISSING | P0 | 1 | None |
-| FND-09 | Repeatable build and typecheck | Deterministic production build | CI-authoritative typecheck and build | FND-01, DEP-02 | — | tsc / Next build | Reproducible artefacts; no secrets | Clean checkout builds in CI | **BLOCKED** | P0 | 1 | TS7 Android binary missing; Next build fails after tsconfig exists |
+| FND-08 | Typed configuration | Validate environment per deployment | Fail fast on missing/invalid config; dev/prod separation | FND-01 | — | Env parser | Secrets only from env/secret store | Refuses to start with missing config | **PARTIAL** | P0 | 1 | Typed fail-fast parser and tests pass; no secret manager or deployment matrix |
+| FND-09 | Repeatable build and typecheck | Deterministic production build | CI-authoritative typecheck and build | FND-01, DEP-02 | — | TypeScript 5.9.3 / Next 16.4.6 webpack | Reproducible artefacts; no secrets | Clean checkout builds in CI | **PARTIAL** | P0 | 1 | Android local typecheck + `next build --webpack` pass; Linux CI workflow defined but unrun |
 
 ## 5. IAM — Identity and access (6)
 
@@ -218,9 +218,9 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| QA-01 | Unit and integration tests | Verify domain logic and APIs | Vitest suites, ephemeral DB, critical-path coverage | FND-03 | A17 | Vitest 5.1 | Synthetic data only | Coverage thresholds met | **PARTIAL** | P0 | 1 | CLI verified; no suites exist |
+| QA-01 | Unit and integration tests | Verify domain logic and APIs | Vitest suites, ephemeral DB, critical-path coverage | FND-03 | A17 | Vitest 5.1 | Synthetic data only | Coverage thresholds met | **PARTIAL** | P0 | 1 | 7 files / 32 tests pass (migrations, schema, policy, audit, logging, incidents, health, backup); coverage thresholds absent |
 | QA-02 | Broken-link checking | Catch dead links before release | Crawl internal links; report failures | WEB-01 | A17 | Linkinator 8.1 | Test environments only | Zero broken internal links | **VERIFIED** | P1 | 0 | Scanned a local two-page site successfully |
-| QA-03 | End-to-end automation | Verify critical journeys | Login, intake, upload, approvals, tickets | QA-01, DEP-02 | A17 | Puppeteer/CDP; Playwright (blocked locally) | Test accounts only | Journeys pass in CI | **PARTIAL** | P1 | 1 | CDP navigation, typing, click and screenshot verified; no app journeys or CI runner |
+| QA-03 | End-to-end automation | Verify critical journeys | Login, intake, upload, approvals, tickets | QA-01, DEP-02 | A17 | Puppeteer/CDP; Playwright (blocked locally) | Test accounts only | Journeys pass in CI | **PARTIAL** | P1 | 1 | Playwright smoke spec for shell + health defined for Linux; no CI run; Android launch blocked |
 | QA-04 | Automated accessibility checks | Catch WCAG violations early | axe on key routes; serious/critical block | WEB-01, QA-03 | A17 | axe-core | No page content sent externally | Zero serious/critical on critical routes | **PARTIAL** | P0 | 1 | axe-core injected via CDP and detected critical `image-alt`; no site routes or blocking gate |
 | QA-05 | Visual regression and device lab | Detect visual change; real devices | Baseline screenshots; iOS/Android/desktop matrix | QA-03, DEP-02 | A17 | Diff tool/device lab (missing) | Test data only | Approved matrix passes; diffs reviewed | MISSING | P2 | 3 | No tooling or devices |
 | QA-06 | Independent QA gate | Prevent builder self-verification | Evidence-based verdict; blocking authority; separation | QA-01..05, SEC-06 | A17 | QA workspace | Reviewer cannot edit artefact | No release without independent QA record | PLANNED | P0 | 2 | Design only |
@@ -233,8 +233,8 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 | SEC-02 | Secrets management | Keep credentials out of code/logs | Env separation, secret store, rotation, scanning | DEP-01 | A18 | Secret manager (TBD) | Least privilege; no prod keys locally | Secret scan clean; rotation drill passes | MISSING | P0 | 1 | None configured |
 | SEC-03 | Upload security | Prevent malicious file execution | Allowlist, magic bytes, quarantine, attachment serving | INT-06 | A18 | Validation libs | No inline serving; access audited | Malicious corpus blocked | PLANNED | P0 | 4 | Design only |
 | SEC-04 | Prompt-injection defences | Untrusted content cannot change policy | Delimit data, allowlist tools, filter output, red-team | AGT-03, SUP-03 | A18 | Policy gateway | No secrets in context | Adversarial suite passes threshold | PLANNED | P1 | 7 | Design only |
-| SEC-05 | Audit trail | Accountability for consequential actions | Append-only events: actor, hash, request ID | FND-03 | A18 | Audit module | Immutable; access-controlled | Update/delete of audit row fails | PLANNED | P0 | 1 | Design only |
-| SEC-06 | Authorization engine | Server-side, single-use, hash-bound customer approval and payment authorization | Verify action, hash, role, expiry, use; separate payment path | SEC-05, IAM-04 | A18 | Authz module | No agent self-authorization; dual control for payment/high risk | Replay/edit/role bypass rejected; unauthorized payment impossible | PLANNED | P0 | 5 | Design only |
+| SEC-05 | Audit trail | Accountability for consequential actions | Append-only events: actor, hash, request ID | FND-03 | A18 | Audit module | Immutable; access-controlled | Update/delete of audit row fails | **PARTIAL** | P0 | 1 | Append-only triggers, correlated writes and redacted details tested; no read access control, retention or tamper-evident chain |
+| SEC-06 | Authorization engine | Server-side, single-use, hash-bound customer approval and payment authorization | Verify action, hash, role, expiry, use; separate payment path | SEC-05, IAM-04 | A18 | Authz module | No agent self-authorization; dual control for payment/high risk | Replay/edit/role bypass rejected; unauthorized payment impossible | **PARTIAL** | P0 | 5 | Hash-bound, expiring, single-use restricted authorization and self-authorization rejection tested; dual-control thresholds, provider and customer approvals absent |
 | SEC-07 | Privacy and DSAR tooling | Honour access/erasure/retention | Data map, export, delete/anonymise, legal holds | SEC-05, FND-03 | A18 | Privacy module | Identity verification; audited | DSAR completed within legal deadline | MISSING | P1 | 5 | No legal basis/process configured |
 
 ## 18. DEP — Deployment and hosting (6)
@@ -242,10 +242,10 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | DEP-01 | Environment topology | Separate dev/CI/preview/staging/prod | Isolated config, data, credentials | FND-08 | A14 | Hosting (TBD) | No prod data in dev; previews noindex | Environment matrix enforced | PLANNED | P0 | 2 | Design only |
-| DEP-02 | CI pipeline | Authoritative automated checks | Typecheck, lint, tests, build, E2E, a11y, audit | FND-09, repo | A14 | CI (TBD) | Masked secrets; fork restrictions | Merge blocked on red CI | MISSING | P0 | 1 | No repo or CI |
+| DEP-02 | CI pipeline | Authoritative automated checks | Typecheck, lint, tests, build, E2E, a11y, audit | FND-09, repo | A14 | GitHub Actions workflow | Masked secrets; fork restrictions | Merge blocked on red CI | **PARTIAL** | P0 | 1 | Workflow defined for typecheck, lint, format, tests, backup, migration, build, E2E and audit; no remote/run/branch protection |
 | DEP-03 | Production hosting | Reliable public hosting | CDN/TLS, runtime, scaling, health | DEP-01, budget | A14 | Host (TBD) | Least privilege; WAF/rate limits | Load test and failover pass | MISSING | P0 | 2 | Not selected; Android rejected |
 | DEP-04 | Domain, DNS, TLS, email auth | Correct identity and deliverability | Canonical redirects, auto TLS, SPF/DKIM/DMARC | DEP-03, email | A14 | Registrar/DNS/email | MFA on registrar; DMARC enforcement | Mail authenticates; TLS A grade | MISSING | P0 | 2 | Domain/provider absent |
-| DEP-05 | Backup and restore | Recover from loss | Encrypted off-site backups; PITR; drills | DEP-03, FND-04 | A14 | Provider backup | Encrypted; access-controlled | Restore drill meets RPO/RTO | MISSING | P0 | 2 | No production data |
+| DEP-05 | Backup and restore | Recover from loss | Encrypted off-site backups; PITR; drills | DEP-03, FND-04 | A14 | Provider backup | Encrypted; access-controlled | Restore drill meets RPO/RTO | **PARTIAL** | P0 | 2 | Repository archive and SQLite `VACUUM INTO` backup/restore drills pass locally; off-site, encryption, PITR and RPO/RTO absent |
 | DEP-06 | Rollback and runbooks | Reversible releases and incidents | Artefact rollback, expand/contract migrations, runbooks | DEP-02/03 | A14 | Deploy tooling | Rollback authority defined | Rollback tested in staging | PLANNED | P0 | 2 | Design only |
 
 ## 19. MON — Monitoring and reporting (5)
@@ -275,14 +275,29 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 | QA-04 | axe-core injected through Puppeteer/CDP | Critical `image-alt` violation detected | Probe page only; no route suite or blocking gate |
 | X3D (tool level) | WebGL2 context probe | WebGL 2.0, ANGLE/SwiftShader | Software only; not a device performance signal |
 | Media (tool level) | ImageMagick/FFmpeg version probes | 7.1.2 / 9.1 | No pipeline built |
-| CLI tooling | `next`, `vitest`, `eslint`, `prettier` versions | Present | CLI presence only, not working builds |
+| CLI tooling | `next`, `vitest`, `eslint`, `prettier` versions | Present | CLI presence alone is not verification; Phase 1 build/test evidence is recorded below |
+
+### Phase 1 implementation evidence (2026-12-02)
+
+| Capability | Probe | Result | Caveat |
+|---|---|---|---|
+| FND-03 | `npm run db:migrate` on fresh DB; re-run; checksum and rollback tests | Applied `[1]`, current version 1; re-run no-op; changed checksum rejected; failed migration rolled back | Nine foundation tables only |
+| FND-06 | `npm test` → config/logging suite | JSON line contains request ID; token, password and email redacted | No log store or retention |
+| FND-08 | `npm test` → config suite | Valid config parsed; missing/invalid values throw `ConfigurationError` | No secret manager |
+| FND-09 | `npx tsc --version`; `npm run typecheck`; `npm run build` | TypeScript `5.9.3`; both workspaces pass; webpack build 3/3 static pages | Linux CI unrun |
+| QA-01 | `npm test` | 7 files, 32 tests passed | No coverage thresholds |
+| QA-03 | Playwright spec defined for shell and health | Spec committed; Android cannot launch Playwright | No CI run |
+| SEC-05 | Audit tests and schema integrity tests | Audit/agent-action/health update and delete aborted; details redacted | No read access control |
+| SEC-06 | Policy/authorization tests | Class B/C blocked, D escalated; hash-bound single use; self-authorization rejected | No dual control or provider |
+| DEP-02 | `.github/workflows/phase-1-ci.yml` | Workflow covers install, checks, tests, migration, build, E2E and audit | No remote or run |
+| DEP-05 | `npm run test:backup`; `npm run db:backup` | Source archive restored with matching checksum; SQLite `VACUUM INTO` copy passed integrity check | On-device only; no PITR |
 
 ### Reproduced failures
 
 | Capability | Probe | Result |
 |---|---|---|
-| FND-09 | `tsc` via TypeScript 7.0.2 | `Unable to resolve @typescript/typescript-android-arm64` |
-| FND-09 | `next build` after `tsconfig.json` exists | Fails invoking TypeScript compiler; Turbopack unsupported on android/arm64 |
+| FND-09 | `tsc` via TypeScript 7.0.2 | Historical — `Unable to resolve @typescript/typescript-android-arm64`; resolved by exact TypeScript 5.9.3 pin |
+| FND-09 | `next build` after `tsconfig.json` exists | Historical — TypeScript compiler/Turbopack failure; resolved by TypeScript 5.9.3 and `next build --webpack` |
 | QA-03 | Playwright Node launch and `connectOverCDP` | `Unsupported platform: android`; CDP/Puppeteer path works separately |
 | QA-04 | axe via Playwright (local) | Runner fails; axe-core injected via CDP works and detected `image-alt` |
 | SUP-01/03 | AI SDK call | No `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / Google key |
@@ -294,7 +309,7 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 
 | Rank | Gap | Why it matters | Capability | Phase |
 |---:|---|---|---|---|
-| 1 | Repeatable build/typecheck | Nothing can ship without a green build | FND-09 | 1 |
+| 1 | CI-authoritative build/typecheck | Local Android passes, but nothing can ship without a green clean-checkout CI build | FND-09, DEP-02 | 1 |
 | 2 | Authorization engine (payment + customer) | Core locked requirement; prevents unauthorized payment/commitment | SEC-06 | 5 |
 | 3 | Customer data isolation | Cross-customer leakage is the highest-impact failure | IAM-06 | 4 |
 | 4 | Upload security | Intake depends on untrusted files | INT-06, SEC-03 | 4 |
@@ -311,7 +326,7 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 
 | Dependency | Blocks | Status | Mitigation |
 |---|---|---|---|
-| TypeScript/Android toolchain | Build, CI, E2E, a11y, performance gates | BLOCKED | Pin TS 5.x locally or make Linux CI authoritative (ADR-009) |
+| TypeScript/Android toolchain | Build, CI, E2E, a11y, performance gates | PARTIAL — local type-check/build resolved | TypeScript 5.9.3 + webpack on Android; Linux CI remains authoritative and unrun (ADR-009) |
 | Playwright on Android | Playwright E2E and `@axe-core/playwright` | BLOCKED | CDP/Puppeteer smoke and axe verified locally; Playwright remains Linux CI-only |
 | AI provider keys/budget | Requirements analysis, chatbot, drafting agents | BLOCKED | Decide provider and caps before Phase 7 |
 | Email provider/domain | Verification, notifications, outreach | MISSING | Select provider; configure SPF/DKIM/DMARC |

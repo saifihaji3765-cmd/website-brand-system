@@ -1,0 +1,217 @@
+# Backup and Recovery — Phase 1
+
+| Field | Value |
+|---|---|
+| Document ID | P1-BACKUP-01 |
+| Version | 1.0 |
+| Date | 2026-12-02 |
+| Status | Local backup and restore verified; off-device copy pending owner action |
+| Scope | Repository source archives and SQLite foundation database |
+| Backup location used | `/data/data/com.termux/files/usr/tmp/opencode/backups/` |
+| Related | `PHASE_1_IMPLEMENTATION_REPORT.md`, `DATABASE_SCHEMA_REFERENCE.md`, `BUILD_AND_CI_RUNBOOK.md` |
+
+> No production data exists in Phase 1. This document proves that the source tree and development
+> database can be archived and restored. It does not establish a production RPO/RTO, encrypted
+> off-site storage, point-in-time recovery or a managed database backup service.
+
+---
+
+## 1. Backup assets
+
+| Asset | Method | Tool |
+|---|---|---|
+| Repository source | Compressed tar archive excluding generated/dependency data | `scripts/backup-repository.sh` |
+| Foundation database | SQLite `VACUUM INTO` consistent copy | `npm run db:backup` / `backupDatabase()` |
+| Pre-Phase 1 workspace | Full verified archive before implementation | Recorded in §2 |
+
+Backups are never committed. `.gitignore` excludes `*.db`, `.data/`, `logs/`, dependency trees,
+build output and generated browser artefacts.
+
+---
+
+## 2. Pre-Phase 1 backup
+
+| Field | Value |
+|---|---|
+| Archive | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-pre-phase1-20261202T190632.tar.gz` |
+| SHA-256 | `03087148787052684ca96cc5cee1c4ac7736c615d91808869889dc32ca68dc62` |
+| Contents | Architecture docs, toolbox manifest/reports, empty project folders; no dependency trees, local databases, logs or secrets |
+| Restore test | Extracted into a temporary directory; zero path/hash differences; no path traversal |
+
+This archive is the recovery point for the pre-implementation workspace.
+
+---
+
+## 3. Repository backup
+
+### 3.1 Create
+
+```bash
+# Default: ~/backups/website-brand-<timestamp>.tar.gz
+npm run backup
+
+# Explicit destination or directory
+BACKUP_DIR=/path/to/backups npm run backup
+bash scripts/backup-repository.sh /path/to/backups/phase1.tar.gz
+```
+
+The script writes:
+
+```text
+<archive>.tar.gz
+<archive>.tar.gz.sha256
+<archive>.tar.gz.list
+```
+
+It prints a JSON summary with source, archive, checksum and entry count.
+
+### 3.2 Excluded content
+
+| Excluded | Reason |
+|---|---|
+| `node_modules/`, `.venv/` | Reinstallable dependency trees |
+| `.next/`, `out/`, `dist/`, `coverage/`, `.turbo/` | Build and test output |
+| `.data/`, `*.db`, `*.sqlite*` | Local databases; backed up separately |
+| `logs/`, `*.log` | Local runtime logs |
+| `playwright-report/`, `test-results/`, `browser-profiles/`, `lighthouse-report/` | Generated test evidence |
+| `toolbox/storage/` | Local research state |
+
+`.git/` is **not** excluded, so a backup taken after repository initialisation includes Git
+history. The pre-implementation archive in §2 was created before Git initialisation and therefore
+does not contain `.git/`.
+
+### 3.3 Verified Phase 1 archive
+
+| Field | Value |
+|---|---|
+| Created | 2026-12-02 19:47 local |
+| Archive | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-20261202-194723.tar.gz` |
+| SHA-256 | `197e3c44f10c028ca90dfd716e975ec47bbfe76569937c9c5f2b989254d496b1` |
+| Entries | 112 |
+| Restored files | 80 |
+| Restore target | `/data/data/com.termux/files/usr/tmp/opencode/restore-drill-20261202` |
+
+Restore drill checked:
+
+- checksum `OK`,
+- `package.json` present,
+- `docs/phase-1/FOUNDATION_REMEDIATION_PLAN.md` present,
+- `node_modules`, `.data`, `.next` and `logs` absent.
+
+### 3.4 Restore
+
+```bash
+bash scripts/restore-repository.sh \
+  /path/to/backups/website-brand-20261202-194723.tar.gz \
+  /path/to/empty/restore-directory
+```
+
+The restore script:
+
+1. Requires exactly two arguments.
+2. Refuses a missing archive.
+3. Verifies `<archive>.sha256` when present.
+4. Refuses a non-empty target.
+5. Extracts and prints the restored file count.
+
+To replace a working tree, restore into a new directory and inspect before switching. Never extract
+over the only copy.
+
+---
+
+## 4. Database backup
+
+### 4.1 Create
+
+```bash
+APP_URL=http://127.0.0.1:3000 \
+DATABASE_PATH=/absolute/path/.data/foundation.db \
+npm run db:backup -- /path/to/backups/foundation-db-20261202.db
+```
+
+Output:
+
+```json
+{"path":"/path/to/backups/foundation-db-20261202.db","sizeBytes":212992,"checksum":"79c9c6c48da902ee88edab1d1ab8f1877740f228cb3c9367735fab9bb63a220e"}
+```
+
+`backupDatabase()` uses `VACUUM INTO`, which creates a consistent standalone database without
+copying `-wal` or `-shm` sidecars. The checksum is SHA-256 over the resulting file.
+
+### 4.2 Verify
+
+```bash
+sqlite3 /path/to/backups/foundation-db-20261202.db \
+  "PRAGMA integrity_check; SELECT MAX(version) FROM schema_migrations;"
+# ok
+# 1
+```
+
+The automated test `packages/foundation/tests/backup.test.ts` also restores the copy, queries
+records, checks `PRAGMA integrity_check = ok`, and confirms audit details remain redacted.
+
+### 4.3 Restore
+
+The backup is a complete SQLite database file:
+
+```bash
+cp /path/to/backups/foundation-db-20261202.db /absolute/path/.data/foundation.db
+```
+
+Before replacing:
+
+1. Stop the application.
+2. Move the current database aside; do not delete it.
+3. Copy the backup into place.
+4. Run `PRAGMA integrity_check`.
+5. Run `npm run db:migrate` only if the backup predates a required migration.
+6. Start the app and check `/api/health`.
+
+SQLite WAL sidecars from the old database must not be mixed with the restored file. Remove or move
+`foundation.db-wal` and `foundation.db-shm` only after preserving the current database.
+
+---
+
+## 5. Recovery scenarios
+
+| Scenario | Procedure |
+|---|---|
+| Source file deleted or corrupted | Restore the latest repository archive into a new directory; inspect; copy the affected file; commit the fix |
+| Bad commit | `git revert` or `git restore`; use the archive only if Git history is also lost |
+| Database corrupted | Stop app, preserve current files, restore the latest `VACUUM INTO` copy, run integrity check |
+| Bad migration | Restore the pre-migration database backup; fix the migration in a new version; re-run |
+| Accidental dependency change | Restore `package.json` and `package-lock.json`, run `npm ci` |
+| Secret committed | Rotate the secret first; remove from history only with an approved plan; assume exposure |
+| Device lost | Restore repository and database archives to a new environment; reinstall dependencies; re-run migrations and tests |
+| Off-device loss | **Not covered** — the verified archives currently exist on the same device only |
+
+---
+
+## 6. Retention and off-device requirements
+
+Phase 1 does not define production retention. Before production use, the owner must decide:
+
+- backup frequency and retention period,
+- encryption at rest and in transit,
+- off-device and off-provider copies,
+- access control and audit of restores,
+- RPO and RTO,
+- point-in-time recovery for the production database,
+- deletion and legal-hold handling,
+- restore-drill cadence and evidence retention.
+
+**Current gap:** the verified archives are on-device only. Copy the pre-Phase 1 archive, the Phase 1
+source archive and the database backup to an owner-approved encrypted destination, then record the
+destination and checksum outside the repository.
+
+---
+
+## 7. Safety rules
+
+- Back up before a migration, dependency change, destructive command or repository rewrite.
+- Never delete the only backup.
+- Never commit an archive, database, `.env` or credential.
+- Verify a restore, not only archive creation.
+- Keep checksums with archives and record them in the change log.
+- Do not run `git clean -fdx`, `rm -rf` or `npm audit fix --force` without a verified restore point.
+- Treat a committed secret as compromised and rotate it.

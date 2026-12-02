@@ -10,6 +10,12 @@
 | Evidence basis | Direct commands and runtime probes on 2026-12-02; `toolbox/package.json`, `toolbox/package-lock.json`, installed package metadata |
 | Related | `BUILD_COMPATIBILITY.md`, `BROWSER_CAPABILITY_AUDIT.md`, `FOUNDATION_REMEDIATION_PLAN.md`, `../CAPABILITY_MATRIX.md` |
 
+> **Post-audit status (2026-12-02):** this is the historical Phase 1A audit of the pre-remediation
+> workspace. Phase 1 was subsequently authorised and implemented. Current evidence is in
+> `PHASE_1_IMPLEMENTATION_REPORT.md` and `BUILD_AND_CI_RUNBOOK.md`. Statements below about the
+> workspace having no Git repository, no TypeScript parser or no working TypeScript compiler
+> describe the pre-Phase 1 state and are superseded.
+
 > **Evidence rule:** a package being installed is not evidence that its workload runs. Every
 > “works” or “fails” statement below was exercised in this environment unless it is explicitly
 > labelled as untested or inherited from prior Phase 0 evidence.

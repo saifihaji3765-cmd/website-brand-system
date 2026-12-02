@@ -277,7 +277,7 @@ degrade to "no data"; the run is marked partial or failed.
 
 | Need | Status | Decision |
 |---|---|---|
-| Repeatable TypeScript type-check/build | Blocked | Pin TS 5.x locally or use Linux CI (ADR-009) |
+| Repeatable TypeScript type-check/build | Resolved locally; CI unrun | TypeScript `5.9.3` exact + `next build --webpack` verified on Android; Linux CI remains authoritative (ADR-009) |
 | Playwright E2E | Blocked locally | Run in Linux CI; keep CDP harness for local smoke tests |
 | Accessibility runner | Partial | Inject axe via CDP; manual testing; Linux axe later |
 | Visual regression | Missing | CDP screenshots + diff tool later |
@@ -286,7 +286,7 @@ degrade to "no data"; the run is marked partial or failed.
 | Malware scanning | Missing | Quarantine + manual review; add scanner before scale |
 | 3D asset optimisation | Missing | Add glTF/Draco/KTX2 pipeline before production 3D |
 | Error tracking/uptime | Missing | Select privacy-appropriate service |
-| CI/CD | Missing | Git repo + Linux runner |
+| CI/CD | Partial | Git repo and workflow exist; Linux runner not configured or executed |
 | Managed database/storage | Missing | Provision for production |
 | Secrets manager | Missing | Environment files now; managed secret store for production |
 
