@@ -84,25 +84,30 @@ does not contain `.git/`.
 
 | Field | Value |
 |---|---|
-| Created | 2026-12-02 19:47 local |
-| Archive | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-20261202-194723.tar.gz` |
-| SHA-256 | `197e3c44f10c028ca90dfd716e975ec47bbfe76569937c9c5f2b989254d496b1` |
-| Entries | 112 |
-| Restored files | 80 |
-| Restore target | `/data/data/com.termux/files/usr/tmp/opencode/restore-drill-20261202` |
+| Created | 2026-12-02 20:06 local |
+| Source commit | `e4789c7` — `docs: record Phase 1 implementation evidence` |
+| Archive | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-phase1-final-20261202T2006.tar.gz` |
+| SHA-256 | `25c14111771739d9fc8bc2eb8c6cf31030d84461fdd17498f1e45fcbf1e4be0c` |
+| Entries | 378 |
+| Restored files | 233 |
+| Restore target | `/data/data/com.termux/files/usr/tmp/opencode/restore-drill-phase1-final-20261202` |
+
+The archive captures the complete Phase 1 source and Git history through commit `e4789c7`. This
+document records the archive checksum in a subsequent documentation-only commit.
 
 Restore drill checked:
 
 - checksum `OK`,
 - `package.json` present,
-- `docs/phase-1/FOUNDATION_REMEDIATION_PLAN.md` present,
+- `docs/phase-1/PHASE_1_IMPLEMENTATION_REPORT.md` present,
+- `.git` present with both Phase 1 commits,
 - `node_modules`, `.data`, `.next` and `logs` absent.
 
 ### 3.4 Restore
 
 ```bash
 bash scripts/restore-repository.sh \
-  /path/to/backups/website-brand-20261202-194723.tar.gz \
+  /path/to/backups/website-brand-phase1-final-20261202T2006.tar.gz \
   /path/to/empty/restore-directory
 ```
 

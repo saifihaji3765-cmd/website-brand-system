@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | ADR-LOG |
-| Version | 1.1 — Phase 1A operating-policy revision |
+| Version | 1.2 — Phase 1 implementation decisions |
 | Date | 2026-12-02 |
-| Status | Draft for owner review |
+| Status | Phase 1 decisions recorded; remaining ADRs remain open or proposed |
 | Change rule | A LOCKED decision changes only by explicit owner decision recorded here. A PROPOSED decision is not approved. |
 
 > Status meanings: **LOCKED** — inherited from the master brief, binding. **PROPOSED** — recommended
@@ -22,7 +22,7 @@
 | 006 | Progressive enhancement and accessibility baseline | LOCKED | Owner | — |
 | 007 | Architecture before implementation | LOCKED | Owner | 0 |
 | 008 | Brand name as `[BRAND]` placeholder | OPEN | Owner | 2 |
-| 009 | TypeScript/build strategy on Android | OPEN | Engineering | 1 |
+| 009 | TypeScript/build strategy on Android | ACCEPTED — 2026-12-02 | Engineering | 1 |
 | 010 | Next.js App Router and React 19 | PROPOSED | Architecture | 1 |
 | 011 | Tailwind CSS 4 and Radix primitives | PROPOSED | Architecture | 1 |
 | 012 | Motion and GSAP for animation | PROPOSED | Architecture | 2 |
@@ -47,6 +47,7 @@
 | 031 | Policy-bounded autonomous specialist agents | LOCKED | Owner | — |
 | 032 | Payment authorization is the only routine owner gate | LOCKED | Owner | — |
 | 033 | Automatic incident response with verified closure | LOCKED | Owner | 7 |
+| 034 | Phase 1 persistence, audit and authority foundation | ACCEPTED — 2026-12-02 | Architecture | 1 |
 
 ---
 

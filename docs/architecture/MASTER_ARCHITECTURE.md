@@ -459,5 +459,5 @@ Phase 0 is complete for review when:
 5. No code, package, agent or fake data has been introduced.
 6. The owner has reviewed and accepted or amended the architecture.
 
-Implementation may begin only after an explicit Phase 1 approval, and Phase 1 must start with the
+Implementation began after the explicit Phase 1 approval on 2026-12-02, starting with the
 toolchain remediation and foundation work in `IMPLEMENTATION_ROADMAP.md`.

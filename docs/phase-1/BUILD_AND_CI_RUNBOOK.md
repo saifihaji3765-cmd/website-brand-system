@@ -76,6 +76,7 @@ without reviewing them; record any approval.
 | `npm test` | Vitest unit/integration/migration/policy/audit/backup tests |
 | `npm run test:backup` | Synthetic repository backup and restore drill |
 | `npm run db:migrate` | Apply migrations to `DATABASE_PATH` |
+| `npm run db:backup -- <file>` | Create a consistent SQLite copy with a SHA-256 checksum |
 | `npm run build` | `next build --webpack` for `apps/web` |
 | `npm run dev` | Next.js dev server with webpack |
 | `npm start` | Start the production build |

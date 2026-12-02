@@ -8,6 +8,7 @@
 | Status | **PHASE 1 IMPLEMENTED — AWAITING INDEPENDENT REVIEW** |
 | Scope | Engineering foundation: repository, backup, build, schema, policy/authority records, audit, logging, incidents, health, tests, Linux CI definition |
 | Baseline commit | `f4d1c58` — `chore: baseline Phase 1 engineering foundation` |
+| Evidence commit | `e4789c7` — `docs: record Phase 1 implementation evidence` |
 | Authoritative policy | `../architecture/AUTONOMOUS_OPERATING_POLICY.md` |
 | Environment | Android 13 / ARM64, Node `v24.22.3`, npm `12.2.3`, TypeScript `5.9.3`, Next.js `16.4.6`, SQLite `3.54.1` |
 
@@ -85,14 +86,16 @@ Linux execution only.
 
 | Field | Value |
 |---|---|
-| Command | `BACKUP_DIR=/data/data/com.termux/files/usr/tmp/opencode/backups bash scripts/backup-repository.sh` |
-| Archive | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-20261202-194723.tar.gz` |
-| SHA-256 | `197e3c44f10c028ca90dfd716e975ec47bbfe76569937c9c5f2b989254d496b1` |
-| Files | 112 archive entries / 80 restored files |
-| Restore drill | `scripts/restore-repository.sh` verified checksum and restored into a temporary directory; required files present; `node_modules`, `.next`, `.data` and `logs` absent |
+| Command | `BACKUP_DIR=/data/data/com.termux/files/usr/tmp/opencode/backups bash scripts/backup-repository.sh /data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-phase1-final-20261202T2006.tar.gz` |
+| Source commit | `e4789c7` — `docs: record Phase 1 implementation evidence` |
+| Archive | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-phase1-final-20261202T2006.tar.gz` |
+| SHA-256 | `25c14111771739d9fc8bc2eb8c6cf31030d84461fdd17498f1e45fcbf1e4be0c` |
+| Files | 378 archive entries / 233 restored files |
+| Restore drill | `scripts/restore-repository.sh` verified checksum and restored into a temporary directory; required files and `.git` history present; `node_modules`, `.next`, `.data` and `logs` absent |
 
-The backup excludes dependency trees, build output, local databases, logs and generated browser
-artefacts. Backups are not committed. See `BACKUP_AND_RECOVERY.md`.
+The archive includes the Phase 1 source, documentation and Git history through commit `e4789c7`.
+It excludes dependency trees, build output, local databases, logs and generated browser artefacts.
+Backups are not committed. See `BACKUP_AND_RECOVERY.md`.
 
 ### 4.3 Git baseline
 
@@ -247,8 +250,9 @@ All commands below were run in `/data/data/com.termux/files/home/website-brand` 
 | 8 | `npm run build` | Exit `0`; webpack compiled; TypeScript stage passed; 3/3 static pages |
 | 9 | `npm run audit:high` | Exit `0`; `found 0 vulnerabilities` |
 | 10 | Production server health | `GET /api/health` → `200` `{"status":"healthy","component":"web","observedAt":"2026-12-02T14:10:35.964Z"}` |
-| 11 | Repository backup | Archive and checksum recorded; 80 files restored |
-| 12 | Restore drill | Checksum OK; required files present; excluded directories absent |
+| 11 | Repository backup | 378 archive entries; SHA-256 `25c14111771739d9fc8bc2eb8c6cf31030d84461fdd17498f1e45fcbf1e4be0c` |
+| 12 | Restore drill | Checksum OK; 233 files restored; `.git` and required files present; excluded directories absent |
+| 13 | `npm run db:backup -- …/foundation-db-20261202.db` | SHA-256 `79c9c6c48da902ee88edab1d1ab8f1877740f228cb3c9367735fab9bb63a220e`; integrity check `ok`; schema version 1 |
 
 ### 9.1 Build route output
 
