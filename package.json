@@ -1,0 +1,41 @@
+{
+  "name": "website-brand-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Website Brand System Phase 1 engineering foundation",
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "apps/web",
+    "packages/foundation"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @website-brand/web",
+    "build": "npm run build --workspace @website-brand/web",
+    "start": "npm run start --workspace @website-brand/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run test:e2e --workspace @website-brand/web",
+    "test:backup": "bash scripts/test-backup-restore.sh",
+    "backup": "bash scripts/backup-repository.sh",
+    "restore": "bash scripts/restore-repository.sh",
+    "db:migrate": "tsx packages/foundation/src/db/migrate-cli.ts",
+    "audit:high": "npm audit --audit-level=high",
+    "ci": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run test:backup && npm run build"
+  },
+  "devDependencies": {
+    "eslint": "10.16.0",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

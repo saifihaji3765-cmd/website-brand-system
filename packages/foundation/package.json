@@ -1,0 +1,18 @@
+{
+  "name": "@website-brand/foundation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Phase 1 database, security, logging and incident foundation",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "5.9.3"
+  }
+}

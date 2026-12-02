@@ -1,0 +1,442 @@
+{
+  "generated_at": "2026-12-01T19:41:14.963841",
+  "system": {
+    "platform": "Android-13-aarch64-64bit",
+    "python": "3.14.10 (main, Nov 29 2026, 15:10:59) [Clang 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d",
+    "node": "v24.22.3",
+    "npm": "12.2.3",
+    "git": "git version 2.56.1",
+    "sqlite": "3.54.1 2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6alt1 (64-bit)"
+  },
+  "npm_packages": {
+    "version": "1.0.0",
+    "name": "toolbox",
+    "dependencies": {
+      "@axe-core/playwright": {
+        "version": "4.14.1",
+        "resolved": "https://registry.npmjs.org/@axe-core/playwright/-/playwright-4.14.1.tgz",
+        "overridden": false
+      },
+      "@browserbasehq/stagehand": {
+        "version": "4.5.0",
+        "resolved": "https://registry.npmjs.org/@browserbasehq/stagehand/-/stagehand-4.5.0.tgz",
+        "overridden": false
+      },
+      "@playwright/test": {
+        "version": "1.65.1",
+        "resolved": "https://registry.npmjs.org/@playwright/test/-/test-1.65.1.tgz",
+        "overridden": false
+      },
+      "@radix-ui/react-dialog": {
+        "version": "1.3.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.1.tgz",
+        "overridden": false
+      },
+      "@radix-ui/react-dropdown-menu": {
+        "version": "2.2.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.1.tgz",
+        "overridden": false
+      },
+      "@radix-ui/react-navigation-menu": {
+        "version": "1.4.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-navigation-menu/-/react-navigation-menu-1.4.1.tgz",
+        "overridden": false
+      },
+      "@radix-ui/react-popover": {
+        "version": "1.3.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-popover/-/react-popover-1.3.1.tgz",
+        "overridden": false
+      },
+      "@radix-ui/react-tabs": {
+        "version": "1.2.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-tabs/-/react-tabs-1.2.1.tgz",
+        "overridden": false
+      },
+      "@react-three/drei": {
+        "version": "10.7.9",
+        "resolved": "https://registry.npmjs.org/@react-three/drei/-/drei-10.7.9.tgz",
+        "overridden": false
+      },
+      "@react-three/fiber": {
+        "version": "9.8.2",
+        "resolved": "https://registry.npmjs.org/@react-three/fiber/-/fiber-9.8.2.tgz",
+        "overridden": false
+      },
+      "@tailwindcss/postcss": {
+        "version": "4.3.5",
+        "resolved": "https://registry.npmjs.org/@tailwindcss/postcss/-/postcss-4.3.5.tgz",
+        "overridden": false
+      },
+      "@types/node": {
+        "version": "26.6.11",
+        "resolved": "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz",
+        "overridden": false
+      },
+      "@types/react-dom": {
+        "version": "19.3.0",
+        "resolved": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+        "overridden": false
+      },
+      "@types/react": {
+        "version": "19.3.3",
+        "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz",
+        "overridden": false
+      },
+      "crawlee": {
+        "version": "3.18.2",
+        "resolved": "https://registry.npmjs.org/crawlee/-/crawlee-3.18.2.tgz",
+        "overridden": false
+      },
+      "eslint": {
+        "version": "10.16.0",
+        "resolved": "https://registry.npmjs.org/eslint/-/eslint-10.16.0.tgz",
+        "overridden": false
+      },
+      "gsap": {
+        "version": "3.15.1",
+        "resolved": "https://registry.npmjs.org/gsap/-/gsap-3.15.1.tgz",
+        "overridden": false
+      },
+      "lighthouse": {
+        "version": "13.6.0",
+        "resolved": "https://registry.npmjs.org/lighthouse/-/lighthouse-13.6.0.tgz",
+        "overridden": false
+      },
+      "linkinator": {
+        "version": "8.1.0",
+        "resolved": "https://registry.npmjs.org/linkinator/-/linkinator-8.1.0.tgz",
+        "overridden": false
+      },
+      "lucide-react": {
+        "version": "1.85.0",
+        "resolved": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.85.0.tgz",
+        "overridden": false
+      },
+      "motion": {
+        "version": "14.14.0",
+        "resolved": "https://registry.npmjs.org/motion/-/motion-14.14.0.tgz",
+        "overridden": false
+      },
+      "next": {
+        "version": "16.4.6",
+        "resolved": "https://registry.npmjs.org/next/-/next-16.4.6.tgz",
+        "overridden": false
+      },
+      "playwright-core": {
+        "version": "1.65.1",
+        "resolved": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.1.tgz",
+        "overridden": false
+      },
+      "postcss": {
+        "version": "8.5.34",
+        "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz",
+        "overridden": false
+      },
+      "prettier": {
+        "version": "3.10.1",
+        "resolved": "https://registry.npmjs.org/prettier/-/prettier-3.10.1.tgz",
+        "overridden": false
+      },
+      "puppeteer-core": {
+        "version": "25.19.0",
+        "resolved": "https://registry.npmjs.org/puppeteer-core/-/puppeteer-core-25.19.0.tgz",
+        "overridden": false
+      },
+      "react-dom": {
+        "version": "19.3.1",
+        "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
+        "overridden": false
+      },
+      "react": {
+        "version": "19.3.1",
+        "resolved": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+        "overridden": false
+      },
+      "tailwindcss": {
+        "version": "4.3.5",
+        "resolved": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz",
+        "overridden": false
+      },
+      "three": {
+        "version": "0.187.0",
+        "resolved": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+        "overridden": false
+      },
+      "typescript": {
+        "version": "7.0.2",
+        "resolved": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
+        "overridden": false
+      },
+      "vitest": {
+        "version": "5.1.2",
+        "resolved": "https://registry.npmjs.org/vitest/-/vitest-5.1.2.tgz",
+        "overridden": false
+      }
+    }
+  },
+  "python_packages": [
+    {
+      "name": "annotated-types",
+      "version": "0.8.0"
+    },
+    {
+      "name": "anthropic",
+      "version": "2.15.0"
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0"
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0"
+    },
+    {
+      "name": "browser-harness",
+      "version": "0.1.13"
+    },
+    {
+      "name": "browser-use",
+      "version": "1.0.9"
+    },
+    {
+      "name": "cdp-use",
+      "version": "1.4.5"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1"
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.2"
+    },
+    {
+      "name": "distro",
+      "version": "1.9.0"
+    },
+    {
+      "name": "docstring_parser",
+      "version": "0.18.0"
+    },
+    {
+      "name": "fetch-use",
+      "version": "0.4.0"
+    },
+    {
+      "name": "genai-prices",
+      "version": "0.2.1"
+    },
+    {
+      "name": "google-auth",
+      "version": "2.63.1"
+    },
+    {
+      "name": "google-genai",
+      "version": "2.34.0"
+    },
+    {
+      "name": "griffelib",
+      "version": "2.4.1"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0"
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9"
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.17.0"
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0"
+    },
+    {
+      "name": "httpx2",
+      "version": "2.17.0"
+    },
+    {
+      "name": "idna",
+      "version": "3.20"
+    },
+    {
+      "name": "jiter",
+      "version": "0.19.0"
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0"
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1"
+    },
+    {
+      "name": "logfire-api",
+      "version": "6.1.0"
+    },
+    {
+      "name": "mcp",
+      "version": "2.3.0"
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.3.0"
+    },
+    {
+      "name": "openai",
+      "version": "3.61.0"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.45.3"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4"
+    },
+    {
+      "name": "pillow",
+      "version": "12.3.0"
+    },
+    {
+      "name": "pip",
+      "version": "26.3"
+    },
+    {
+      "name": "pyasn1",
+      "version": "0.6.5"
+    },
+    {
+      "name": "pyasn1_modules",
+      "version": "0.4.2"
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.3"
+    },
+    {
+      "name": "pydantic-ai-slim",
+      "version": "2.66.0"
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.4"
+    },
+    {
+      "name": "pydantic-graph",
+      "version": "2.66.0"
+    },
+    {
+      "name": "PyJWT",
+      "version": "2.15.1"
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.4"
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.34"
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0"
+    },
+    {
+      "name": "regex",
+      "version": "2026.11.30"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2"
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1"
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1"
+    },
+    {
+      "name": "sniffio",
+      "version": "1.3.1"
+    },
+    {
+      "name": "sse-starlette",
+      "version": "3.7.1"
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0"
+    },
+    {
+      "name": "tenacity",
+      "version": "9.1.4"
+    },
+    {
+      "name": "tiktoken",
+      "version": "0.14.0"
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0"
+    },
+    {
+      "name": "uuid7",
+      "version": "0.1.0"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.55.0"
+    },
+    {
+      "name": "websockets",
+      "version": "15.0.1"
+    },
+    {
+      "name": "wheel",
+      "version": "0.48.0"
+    }
+  ],
+  "termux_packages_raw": "Listing...\nabseil-cpp/stable,now 20260817.0 aarch64 [installed,automatic]\nadwaita-icon-theme-legacy/x11,now 46.2-1 all [installed,automatic]\nadwaita-icon-theme/x11,now 51.0 all [installed,automatic]\napt/stable,now 2.8.4 aarch64 [installed]\nat-spi2-core/stable,now 2.62.2 aarch64 [installed,automatic]\natk/x11,now 2.48.0 all [installed,automatic]\nattr/stable,now 2.6.0 aarch64 [installed,automatic]\nbash/stable,now 5.3.20 aarch64 [installed]\nbrotli/stable,now 1.2.1 aarch64 [installed,automatic]\nbzip2/stable,now 1.0.8-8 aarch64 [installed]\nc-ares/stable,now 1.34.9 aarch64 [installed,automatic]\nca-certificates/stable,now 1:2026.11.05-1 all [installed]\nchromium/x11,now 158.0.8127.88 aarch64 [installed]\nclang/stable,now 21.1.8-3 aarch64 [installed]\ncmake/stable,now 4.5.1 aarch64 [installed]\ncommand-not-found/stable,now 3.5.0-22 aarch64 [installed]\ncoreutils/stable,now 9.12 aarch64 [installed]\ncups/stable,now 2.4.20 aarch64 [installed,automatic]\ncurl/stable,now 8.23.0 aarch64 [installed]\ndash/stable,now 0.5.13.6 aarch64 [installed]\ndbus/stable,now 1.16.4 aarch64 [installed,automatic]\ndebianutils/stable,now 5.24 aarch64 [installed]\ndesktop-file-utils/x11,now 0.29 aarch64 [installed,automatic]\ndialog/stable,now 1.3-20260721-0 aarch64 [installed]\ndiffutils/stable,now 3.12-2 aarch64 [installed]\ndjvulibre/stable,now 3.5.30 aarch64 [installed,automatic]\ndos2unix/stable,now 7.5.7 aarch64 [installed]\ndpkg/stable,now 1.22.6-5 aarch64 [installed]\ned/stable,now 1.22.6 aarch64 [installed]\nfd/stable,now 10.5.2 aarch64 [installed]\nffmpeg/stable,now 9.1 aarch64 [installed]\nfftw/stable,now 3.3.11 aarch64 [installed,automatic]\nfindutils/stable,now 4.11.0 aarch64 [installed]\nfontconfig/stable,now 2.18.4 aarch64 [installed,automatic]\nfreetype/stable,now 2.15.0 aarch64 [installed,automatic]\nfribidi/stable,now 1.0.18 aarch64 [installed,automatic]\ngame-music-emu/stable,now 0.6.6 aarch64 [installed,automatic]\ngawk/stable,now 5.4.2 aarch64 [installed]\ngdbm/stable,now 1.26-1 aarch64 [installed,automatic]\ngdk-pixbuf/stable,now 2.44.8-1 aarch64 [installed,automatic]\ngh/stable,now 2.106.0 aarch64 [installed]\nghostscript/stable,now 10.08.0 aarch64 [installed,automatic]\ngiflib/stable,now 6.1.3 aarch64 [installed,automatic]\ngit/stable,now 2.56.1 aarch64 [installed]\nglib/stable,now 2.90.2 aarch64 [installed,automatic]\nglslang/stable,now 16.6.0 aarch64 [installed,automatic]\ngpgv/stable,now 2.5.24 aarch64 [installed]\ngraphviz/stable,now 16.1.2 aarch64 [installed,automatic]\ngrep/stable,now 3.12-3 aarch64 [installed]\ngtk-update-icon-cache/x11,now 3.24.52 aarch64 [installed,automatic]\ngtk3/x11,now 3.24.52 aarch64 [installed,automatic]\ngzip/stable,now 1.15 aarch64 [installed]\nharfbuzz/stable,now 15.2.0 aarch64 [installed,automatic]\nhicolor-icon-theme/x11,now 0.18 all [installed,automatic]\nhighway/stable,now 1.4.0-1 aarch64 [installed,automatic]\nimagemagick/stable,now 7.1.2.36 aarch64 [installed]\nimath/stable,now 3.2.3 aarch64 [installed,automatic]\ninetutils/stable,now 2.8-1 aarch64 [installed]\njbig2dec/stable,now 0.20-2 aarch64 [installed,automatic]\njq/stable,now 1.8.2 aarch64 [installed]\njsoncpp/stable,now 1.9.8 aarch64 [installed,automatic]\nkrb5/stable,now 1.22.3 aarch64 [installed,automatic]\nldns/stable,now 1.9.2 aarch64 [installed,automatic]\nleptonica/stable,now 1.87.0 aarch64 [installed,automatic]\nless/stable,now 710 aarch64 [installed]\nlibacl/stable,now 2.4.0 aarch64 [installed,automatic]\nlibandroid-execinfo/stable,now 0.1-3 aarch64 [installed,automatic]\nlibandroid-glob/stable,now 0.6-3 aarch64 [installed]\nlibandroid-posix-semaphore/stable,now 0.1-4 aarch64 [installed,automatic]\nlibandroid-selinux/stable,now 14.0.0.11-2 aarch64 [installed]\nlibandroid-shmem/stable,now 0.7 aarch64 [installed,automatic]\nlibandroid-spawn/stable,now 0.3 aarch64 [installed,automatic]\nlibandroid-stub/stable,now 30-3 aarch64 [installed,automatic]\nlibandroid-support/stable,now 29-1 aarch64 [installed]\nlibaom/stable,now 3.15.3 aarch64 [installed,automatic]\nlibarchive/stable,now 3.8.11 aarch64 [installed,automatic]\nlibass/stable,now 0.17.5 aarch64 [installed,automatic]\nlibassuan/stable,now 3.0.2-1 aarch64 [installed]\nlibavif/stable,now 1.4.2 aarch64 [installed,automatic]\nlibbluray/stable,now 1.5.2 aarch64 [installed,automatic]\nlibbs2b/stable,now 3.1.0-2 aarch64 [installed,automatic]\nlibbz2/stable,now 1.0.8-8 aarch64 [installed]\nlibc++/stable,now 30 aarch64 [installed]\nlibcairo/stable,now 1.18.6 aarch64 [installed,automatic]\nlibcap-ng/stable,now 2:0.9.6 aarch64 [installed]\nlibcompiler-rt/stable,now 21.1.8-3 aarch64 [installed,automatic]\nlibcrypt/stable,now 0.2-6 aarch64 [installed,automatic]\nlibcurl/stable,now 8.23.0 aarch64 [installed]\nlibdav1d/stable,now 1.5.5 aarch64 [installed,automatic]\nlibdb/stable,now 18.1.40-6 aarch64 [installed,automatic]\nlibde265/stable,now 1.1.3 aarch64 [installed,automatic]\nlibdrm/stable,now 2.4.134 aarch64 [installed,automatic]\nlibdvdnav/stable,now 7.0.0 aarch64 [installed,automatic]\nlibdvdread/stable,now 7.1.1 aarch64 [installed,automatic]\nlibedit/stable,now 20260512-3.1-0 aarch64 [installed,automatic]\nlibepoxy/stable,now 1.5.10-3 aarch64 [installed,automatic]\nlibevdev/x11,now 1.14.0 aarch64 [installed,automatic]\nlibevent/stable,now 2.1.13 aarch64 [installed]\nlibexpat/stable,now 2.11.0 aarch64 [installed,automatic]\nlibffi/stable,now 3.8.2 aarch64 [installed]\nlibflac/stable,now 1.5.0-1 aarch64 [installed,automatic]\nlibgcrypt/stable,now 1.12.4 aarch64 [installed]\nlibgd/stable,now 1:2.3.3-7 aarch64 [installed,automatic]\nlibglvnd/stable,now 1.7.0-1 aarch64 [installed,automatic]\nlibgmp/stable,now 6.3.0-2 aarch64 [installed]\nlibgnutls/stable,now 3.8.14 aarch64 [installed]\nlibgpg-error/stable,now 1.61 aarch64 [installed]\nlibgraphite/stable,now 1.3.15 aarch64 [installed,automatic]\nlibgts/stable,now 0.7.6-3 aarch64 [installed,automatic]\nlibheif/stable,now 1.23.7 aarch64 [installed,automatic]\nlibiconv/stable,now 1.19.1 aarch64 [installed]\nlibicu/stable,now 79.1 aarch64 [installed,automatic]\nlibidn2/stable,now 2.3.8-1 aarch64 [installed]\nlibidn/stable,now 1.44 aarch64 [installed,automatic]\nlibjasper/stable,now 4.2.9-1 aarch64 [installed,automatic]\nlibjpeg-turbo/stable,now 3.2.1 aarch64 [installed,automatic]\nlibjxl/stable,now 0.13.0 aarch64 [installed,automatic]\nlibllvm/stable,now 21.1.8-3 aarch64 [installed,automatic]\nliblqr/stable,now 0.4.3-1 aarch64 [installed,automatic]\nlibltdl/stable,now 2.6.2 aarch64 [installed,automatic]\nliblz4/stable,now 1.11.1 aarch64 [installed]\nliblzma/stable,now 5.8.4 aarch64 [installed]\nliblzo/stable,now 2.10-5 aarch64 [installed,automatic]\nlibmagic/stable,now 5.48-3 aarch64 [installed,automatic]\nlibmd/stable,now 1.3.0 aarch64 [installed]\nlibminizip/stable,now 1.4 aarch64 [installed,automatic]\nlibmp3lame/stable,now 4.0-1 aarch64 [installed,automatic]\nlibmpfr/stable,now 4.2.2 aarch64 [installed]\nlibmpg123/stable,now 1.33.7 aarch64 [installed,automatic]\nlibmysofa/stable,now 1.3.5 aarch64 [installed,automatic]\nlibnettle/stable,now 4.0+really3.10.2 aarch64 [installed]\nlibnghttp2/stable,now 1.71.0 aarch64 [installed]\nlibnghttp3/stable,now 1.19.0 aarch64 [installed]\nlibngtcp2/stable,now 1.26.0 aarch64 [installed,automatic]\nlibnpth/stable,now 1.8 aarch64 [installed]\nlibnspr/stable,now 4.41 aarch64 [installed,automatic]\nlibnss/stable,now 3.134 aarch64 [installed,automatic]\nlibogg/stable,now 1.3.6-1 aarch64 [installed,automatic]\nlibopencore-amr/stable,now 0.1.6-1 aarch64 [installed,automatic]\nlibopenmpt/stable,now 0.8.10 aarch64 [installed,automatic]\nlibopus/stable,now 1.6.1 aarch64 [installed,automatic]\nlibpixman/stable,now 0.46.4-1 aarch64 [installed,automatic]\nlibplacebo/stable,now 7.387.0 aarch64 [installed,automatic]\nlibpng/stable,now 1.6.59 aarch64 [installed,automatic]\nlibpopt/stable,now 1.19-3 aarch64 [installed,automatic]\nlibraqm/stable,now 0.11.0 aarch64 [installed,automatic]\nlibrav1e/stable,now 0.8.1 aarch64 [installed,automatic]\nlibraw/stable,now 0.22.3 aarch64 [installed,automatic]\nlibresolv-wrapper/stable,now 1.1.8 aarch64 [installed,automatic]\nlibrsvg/stable,now 2.63.4 aarch64 [installed,automatic]\nlibsamplerate/stable,now 0.2.2-4 aarch64 [installed,automatic]\nlibsmartcols/stable,now 2.42.4 aarch64 [installed]\nlibsndfile/stable,now 1.2.2-3 aarch64 [installed,automatic]\nlibsodium/stable,now 1.0.22-1 aarch64 [installed,automatic]\nlibsoxr/stable,now 0.1.3-8 aarch64 [installed,automatic]\nlibsqlite/stable,now 3.54.1-2 aarch64 [installed,automatic]\nlibsrt/stable,now 1.5.7 aarch64 [installed,automatic]\nlibssh2/stable,now 1.11.1-2 aarch64 [installed]\nlibssh/stable,now 0.12.2 aarch64 [installed,automatic]\nlibtasn1/stable,now 4.21.0 aarch64 [installed,automatic]\nlibtheora/stable,now 1.2.0-1 aarch64 [installed,automatic]\nlibtiff/stable,now 4.7.2 aarch64 [installed,automatic]\nlibtirpc/stable,now 1.3.8 aarch64 [installed]\nlibudfread/stable,now 1.2.0 aarch64 [installed,automatic]\nlibunbound/stable,now 1.26.2 aarch64 [installed]\nlibunistring/stable,now 1.5 aarch64 [installed]\nlibuuid/stable,now 2.42.4 aarch64 [installed,automatic]\nlibuv/stable,now 1.53.0 aarch64 [installed,automatic]\nlibv4l/stable,now 1.32.0-1 aarch64 [installed,automatic]\nlibvidstab/stable,now 1.1.2 aarch64 [installed,automatic]\nlibvmaf/stable,now 3.2.1 aarch64 [installed,automatic]\nlibvo-amrwbenc/stable,now 0.1.3-2 aarch64 [installed,automatic]\nlibvorbis/stable,now 1.3.7-4 aarch64 [installed,automatic]\nlibvpx/stable,now 1:1.17.0 aarch64 [installed,automatic]\nlibwayland/stable,now 1.26.0 aarch64 [installed,automatic]\nlibwebp/stable,now 1.6.0.0.0.1+really1.6.0 aarch64 [installed,automatic]\nlibwebrtc-audio-processing/stable,now 2.1 aarch64 [installed,automatic]\nlibx11/stable,now 1.8.14 aarch64 [installed,automatic]\nlibx264/stable,now 1:0.164.3191-1 aarch64 [installed,automatic]\nlibx265/stable,now 4.3 aarch64 [installed,automatic]\nlibxau/stable,now 1.0.12-2 aarch64 [installed,automatic]\nlibxcb/stable,now 1.17.0-1 aarch64 [installed,automatic]\nlibxcomposite/x11,now 0.4.7 aarch64 [installed,automatic]\nlibxcursor/stable,now 1.2.3-1 aarch64 [installed,automatic]\nlibxdamage/x11,now 1.1.7 aarch64 [installed,automatic]\nlibxdmcp/stable,now 1.1.5-2 aarch64 [installed,automatic]\nlibxext/stable,now 1.3.7 aarch64 [installed,automatic]\nlibxfixes/stable,now 6.0.2 aarch64 [installed,automatic]\nlibxft/stable,now 2.3.9-1 aarch64 [installed,automatic]\nlibxi/stable,now 1.8.4 aarch64 [installed,automatic]\nlibxinerama/x11,now 1.1.6 aarch64 [installed,automatic]\nlibxkbcommon/x11,now 1.13.2 aarch64 [installed,automatic]\nlibxml2/stable,now 2.15.4-1 aarch64 [installed,automatic]\nlibxrandr/stable,now 1.5.5 aarch64 [installed,automatic]\nlibxrender/stable,now 0.9.13 aarch64 [installed,automatic]\nlibxshmfence/stable,now 1.3.3-1 aarch64 [installed,automatic]\nlibxslt/stable,now 1.1.45-1 aarch64 [installed,automatic]\nlibxtst/stable,now 1.2.6 aarch64 [installed,automatic]\nlibxxf86vm/stable,now 1.1.7 aarch64 [installed,automatic]\nlibzimg/stable,now 3.0.6 aarch64 [installed,automatic]\nlibzip/stable,now 1.12.1 aarch64 [installed,automatic]\nlibzix/stable,now 0.6.2-1 aarch64 [installed,automatic]\nlibzmq/stable,now 4.3.5-2 aarch64 [installed,automatic]\nlilv/stable,now 0.28.0 aarch64 [installed,automatic]\nlittlecms/stable,now 2.20 aarch64 [installed,automatic]\nlld/stable,now 21.1.8-3 aarch64 [installed,automatic]\nllvm/stable,now 21.1.8-3 aarch64 [installed,automatic]\nlsof/stable,now 4.99.7 aarch64 [installed]\nlua54/stable,now 5.4.9 aarch64 [installed,automatic]\nlv2/stable,now 1.18.10-7 aarch64 [installed,automatic]\nlz4/stable,now 1.11.1 aarch64 [installed,automatic]\nmake/stable,now 4.4.1-1 aarch64 [installed]\nmesa-vulkan-icd-swrast/stable,now 26.3.1 aarch64 [installed,automatic]\nmesa/stable,now 26.3.1 aarch64 [installed,automatic]\nnano/stable,now 9.3 aarch64 [installed]\nncurses-ui-libs/stable,now 6.6.20260307+really6.5.20250830 aarch64 [installed,automatic]\nncurses/stable,now 6.6.20260307+really6.5.20250830 aarch64 [installed]\nndk-sysroot/stable,now 30 aarch64 [installed,automatic]\nnet-tools/stable,now 2.10.0-2 aarch64 [installed]\nnodejs-lts/stable,now 24.22.3 aarch64 [installed]\nnpm/stable,now 12.2.3 all [installed]\nocl-icd/stable,now 2.3.5 aarch64 [installed,automatic]\noniguruma/stable,now 6.9.10-1 aarch64 [installed,automatic]\nopenexr/stable,now 3.5.5 aarch64 [installed,automatic]\nopengl/stable,now 4.5 all [installed,automatic]\nopenjpeg/stable,now 2.5.4 aarch64 [installed,automatic]\nopenssh-sftp-server/stable,now 10.6p2 aarch64 [installed,automatic]\nopenssh/stable,now 10.6p2 aarch64 [installed]\nopenssl-tool/stable,now 1:3.6.5 aarch64 [installed,automatic]\nopenssl/stable,now 1:3.6.5 aarch64 [installed]\np11-kit/stable,now 0.26.6 aarch64 [installed,automatic]\npango/stable,now 1.58.2 aarch64 [installed,automatic]\npatch/stable,now 2.8.1 aarch64 [installed]\npcre2/stable,now 10.49 aarch64 [installed]\npipewire/stable,now 1.4.9-2 aarch64 [installed,automatic]\npkg-config/stable,now 0.29.2-3 aarch64 [installed]\nprocps/stable,now 4.0.7-2 aarch64 [installed]\npsmisc/stable,now 23.7-1 aarch64 [installed]\npulseaudio/stable,now 17.0-5 aarch64 [installed,automatic]\npython-ensurepip-wheels/stable,now 3.14.10-1 all [installed,automatic]\npython-lxml/stable,now 6.2.1 aarch64 [installed,automatic]\npython-pip/stable,now 26.3-1 all [installed,automatic]\npython/stable,now 3.14.10-1 aarch64 [installed]\nreadline/stable,now 8.3.6 aarch64 [installed]\nresolv-conf/stable,now 1.3 aarch64 [installed]\nrhash/stable,now 1.4.6-1 aarch64 [installed,automatic]\nripgrep/stable,now 16.0.0 aarch64 [installed]\nrsync/stable,now 3.5.2 aarch64 [installed]\nrubberband/stable,now 4.0.0-1 aarch64 [installed,automatic]\nrust-std-aarch64-linux-android/stable,now 1.100.1 aarch64 [installed,automatic]\nrust/stable,now 1.100.1 aarch64 [installed]\nsed/stable,now 4.10 aarch64 [installed]\nserd/stable,now 0.32.10 aarch64 [installed,automatic]\nshared-mime-info/x11,now 2.5.1 aarch64 [installed,automatic]\nsord/stable,now 0.16.22 aarch64 [installed,automatic]\nspeexdsp/stable,now 1.2.1-1 aarch64 [installed,automatic]\nsqlite/stable,now 3.54.1-2 aarch64 [installed]\nsratom/stable,now 0.6.22 aarch64 [installed,automatic]\nsvt-av1/stable,now 4.3.0 aarch64 [installed,automatic]\ntar/stable,now 1.35-3 aarch64 [installed]\ntermux-am-socket/stable,now 1.5.0-1 aarch64 [installed]\ntermux-am/stable,now 0.8.1 all [installed]\ntermux-auth/stable,now 1.5.0-1 aarch64 [installed,automatic]\ntermux-core/stable,now 0.4.0-1 aarch64 [installed]\ntermux-exec/stable,now 1:2.5.0-1 aarch64 [installed]\ntermux-keyring/stable,now 3.14 all [installed]\ntermux-licenses/stable,now 2.2 all [installed]\ntermux-tools/stable,now 1.46.0+really1.45.0-1 aarch64 [installed]\ntree/stable,now 2.3.2 aarch64 [installed]\nttf-dejavu/stable,now 2.37-8 all [installed,automatic]\nunzip/stable,now 6.0-11 aarch64 [installed]\nutil-linux/stable,now 2.42.4 aarch64 [installed]\nvim/stable,now 9.2.1400-1 aarch64 [installed]\nvulkan-icd/stable,now 0.1-1 all [installed,automatic]\nvulkan-loader-generic/stable,now 1.4.369 aarch64 [installed,automatic]\nvulkan-loader/stable,now 0.0.3 all [installed,automatic]\nwget/stable,now 1.25.0-1 aarch64 [installed]\nx11-repo/stable,now 8.4-1 all [installed]\nxkeyboard-config/x11,now 2.49 all [installed,automatic]\nxorg-util-macros/stable,now 1.20.2 all [installed,automatic]\nxorgproto/stable,now 2026.1 all [installed,automatic]\nxvidcore/stable,now 1.3.7-1 aarch64 [installed,automatic]\nxxd/stable,now 9.2.1400-1 aarch64 [installed,automatic]\nxxhash/stable,now 0.8.4 aarch64 [installed]\nxz-utils/stable,now 5.8.4 aarch64 [installed]\nzip/stable,now 3.0-7 aarch64 [installed]\nzlib/stable,now 1.4 aarch64 [installed]\nzstd/stable,now 1.6.0 aarch64 [installed]",
+  "known_limitations": {
+    "chromium": "Installed; actual launch failed in current Termux environment",
+    "browser_use": "Installed; Python import verified",
+    "wrangler": "Installation/runtime encountered Android platform incompatibility",
+    "browser_runtime": "Playwright/Puppeteer browser executable and automation not yet verified"
+  }
+}

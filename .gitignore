@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+toolbox/node_modules/
+toolbox/.venv/
+**/.venv/
+
+# Next.js and build output
+.next/
+**/.next/
+out/
+**/out/
+dist/
+**/dist/
+coverage/
+**/coverage/
+*.tsbuildinfo
+.turbo/
+**/.turbo/
+
+# Local data and generated state
+.data/
+**/.data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+toolbox/storage/
+logs/
+*.log
+playwright-report/
+test-results/
+browser-profiles/
+lighthouse-report/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Operating-system and editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
