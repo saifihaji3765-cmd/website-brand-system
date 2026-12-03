@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-GCE-01 |
-| Version | 1.3 — post-merge evidence and reviewer addendum |
+| Version | 1.4 — post-merge evidence and reviewer addendum |
 | Date | 2026-12-03 |
 | Overall Phase 1 status | **PARTIAL** |
 | Phase 2 | **NOT STARTED — not authorized** |
@@ -47,7 +47,7 @@ count. This deviation is recorded, not hidden.
 | A1 | Exact immutable target | **VERIFIED** | Accepted code target `83be422…`; reviewer cloned that exact SHA with a clean checkout. `main` has since advanced only through reviewed documentation PRs to `bb517ef…`. | Code target fixed; `main` HEAD intentionally moves with documentation |
 | A2 | Local regression chain | **VERIFIED** | `npm run ci` exit `0`; 7 files / 47 tests; build 3/3; audit 0 vulnerabilities; independently repeated by the clean-room reviewer on a fresh clone | Local chain is not a substitute for Linux CI |
 | A3 | Linux CI | **VERIFIED** | Run `47088481441`: workflow `Phase 1 CI`, event `push`, branch `main`, head SHA `83be422…`, job `Linux verification`, conclusion `success`; Ubuntu 24.04 image `20261122.23`. Signed-in log export SHA-256 `a9909b70528284f43fa9ca73495caee157f8bab7cdb33b026f66d89e8cab46dc` contains `Tests 47 passed (47)`, `found 0 vulnerabilities`, `(3/3)` and `7 passed (3.0s)`. | Raw log download requires authentication on every public repository (control test below); see A12/Gate 3 |
-| A4 | Branch protection | **PARTIAL** | Ruleset `28654669` independently queried: active, empty bypass, deletion + non-fast-forward + PR + strict required `Linux verification`. Failing-check PR #1 was `BLOCKED` and closed unmerged; documentation PRs #2 and #3 passed the required check and merged through the ruleset, and their branches were deleted. | Live direct-push, force-push and deletion rejection were not attempted because a real attempt could damage `main`; branch deletion intentionally not tested |
+| A4 | Branch protection | **PARTIAL** | Ruleset `28654669` independently queried: active, empty bypass, deletion + non-fast-forward + PR + strict required `Linux verification`. Failing-check PR #1 was `BLOCKED` and closed unmerged; documentation PRs #2–#5 passed the required check and merged through the ruleset, and their branches were deleted. | Live direct-push, force-push and deletion rejection were not attempted because a real attempt could damage `main`; branch deletion intentionally not tested |
 | A5 | Playwright E2E | **VERIFIED** | Public Linux CI annotation: `7 passed (3.0s)`; production-build target via `next start` in `apps/web/playwright.config.ts` | Chromium only; no local Android Playwright claim |
 | A6 | Local backup regression | **VERIFIED** | `npm run test:backup` passed; exclusions asserted before and after restore; preserved unchanged | None |
 | A7 | Source archive integrity | **VERIFIED** | `gzip -t`, `sha256sum -c` and `tar -tzf` passed for the Phase 1 archive; excluded paths absent | Archive is on-device only |

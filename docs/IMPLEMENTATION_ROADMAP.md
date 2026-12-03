@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | PLAN-01 |
-| Version | 1.3 — Phase 1 gate closure status |
+| Version | 1.4 — Phase 1 gate closure status |
 | Date | 2026-12-03 |
-| Status | Phase 1 gate closure in progress; Linux CI passed, branch ruleset active, off-device backup deferred by owner, independent review pending |
+| Status | Phase 1 gate closure documented; Linux CI passed, branch ruleset active, off-device backup deferred by owner, independent review completed with approval withheld |
 | Basis | `CAPABILITY_MATRIX.md`, verified tooling, architecture decisions, `AUTONOMOUS_OPERATING_POLICY.md` |
 | Operating model | Policy-bounded autonomous agents; payment authorization is the only routine owner gate |
 | Rule | No phase starts before its prerequisites and exit evidence exist |
@@ -16,8 +16,10 @@
 >
 > **Current evidence note (2026-12-03):** the Phase 1 code target is `83be42297f612854e94409d2a2eb954779b51210`;
 > Linux CI run `47088481441` passed; branch ruleset `28654669` is active; off-device backup is
-> deferred by owner; independent review is in progress. Phase 1 remains `PARTIAL`, so Phase 2 has
-> not started. Cloudflare Pages is the selected public hosting direction, not an authorized deployment.
+> deferred by owner; independent review completed with approval withheld because anonymous access to
+> the raw CI log is unavailable and the builder-supplied export lacks independent provenance. Phase 1
+> remains `PARTIAL`, so Phase 2 has not started. Cloudflare Pages is the selected public hosting
+> direction, not an authorized deployment.
 
 ---
 

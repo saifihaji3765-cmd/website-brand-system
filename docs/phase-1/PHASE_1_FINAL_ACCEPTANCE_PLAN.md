@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-FAP-01 |
-| Version | 1.2 — post-review gate closure status |
+| Version | 1.3 — post-review gate closure status |
 | Date | 2026-12-03 |
 | Status | **Execution partially complete — Phase 1 acceptance is `PARTIAL`** |
 | Assessment basis | Read-only repository inspection, safe local execution and independent review on 2026-12-03 |
@@ -608,10 +608,10 @@ gate; the replacement regression suite covers the behavior.
 
 | # | Risk area | Current state and risk | Classification | Required gate |
 |---:|---|---|---|---|
-| R1 | Change control, CI and branch protection | Local `main`, uncommitted remediation, no remote, no CI run, no ruleset; an unreviewed or different tree could be accepted | **BLOCKED** | Immutable commit → remote → green Linux run → protected `main` |
-| R2 | Browser and E2E verification | Playwright cannot launch on Android; no Linux run; seven production-build checks are configured, but no CI report exists | **BLOCKED** | Linux Chromium run + recorded report/artifact |
-| R3 | Backup, recovery and data durability | Local plaintext and AES-256-GCM backups pass, including tamper rejection and isolated restore; no off-device copy, independent key custody, PITR or RPO/RTO | **BLOCKED** | Encrypted off-device snapshot + clean restore + key custody |
-| R4 | Independent acceptance and governance | Builder authored the evidence; clean-room procedure exists but no reviewer or signed verdict | **MISSING** | Separate reviewer at exact SHA; owner acceptance |
+| R1 | Change control, CI and branch protection | Code target `83be422…` on public protected `main`; Linux run `47088481441` green; ruleset `28654669` active with empty bypass; PR path exercised through passing and failing checks. Direct-push, force-push and deletion rejection are not live-tested. | **PARTIAL** | Live rejection tests only with an owner-approved safe method; otherwise record the platform limitation |
+| R2 | Browser and E2E verification | Linux CI annotation reports `7 passed`; local Android execution is unsupported and not claimed. Raw CI log requires authentication. | **VERIFIED** | Broader browser journeys later; preserve log provenance for audit |
+| R3 | Backup, recovery and data durability | Local plaintext and AES-256-GCM backups pass, including tamper rejection and isolated restore; off-device backup is deferred by owner; no independent key custody, PITR or RPO/RTO | **DEFERRED BY OWNER** | Owner-approved destination, key custody and remote restore drill before production |
+| R4 | Independent acceptance and governance | Separate reviewer session executed at the exact SHA; verdict `PARTIAL — approval withheld`; B-1 is a platform access/provenance limitation; no owner acceptance or waiver yet | **PARTIAL** | Reviewer-controlled authenticated log check or explicit owner waiver; owner acceptance |
 | R5 | Authorization, policy and audit security | Local server-derived classes, mandatory tool/scope, policy hash, append-only records pass; no production identity, read access control or tamper-evident chain | **PARTIAL** | Phase 5 identity/RBAC and production audit design; do not expose publicly |
 | R6 | Data integrity and production database | SQLite triggers and migration `2` tested; working DB still v1; PostgreSQL parity absent | **PARTIAL** | Keep SQLite as Phase 1 evidence only; production DB migration test later |
 | R7 | Platform, secrets and supply chain | No secret manager or secret-scanning gate; workflow actions are SHA-pinned with least privilege, but provider/runner and secret-custody policy are unset | **MISSING** | Secret scanning, owner-approved runner/secret custody |
