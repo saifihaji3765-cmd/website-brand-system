@@ -3,14 +3,14 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-FER-01 |
-| Version | 1.0 |
+| Version | 1.1 — post-review gate closure status |
 | Date | 2026-12-03 |
 | Overall status | **PARTIAL** |
 | Phase 1 acceptance | **Not accepted** |
 | Phase 2 | **Not started; not authorized** |
-| Branch / HEAD | `main` / `22f83c26501da90bac87c3aac6f565175293883d` |
-| Git remote | None (`REMOTE_COUNT=0`) |
-| Working tree | 18 modified tracked files and 9 untracked files, including this report; nothing committed |
+| Code target | `83be42297f612854e94409d2a2eb954779b51210` |
+| Git remote | `origin` — `https://github.com/saifihaji3765-cmd/website-brand-system.git` (public) |
+| Working tree | Documentation-only gate closure updates after the accepted code target; accepted code unchanged |
 | Recovery checkpoint | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-phase1-final-execution-pre-20261203T121059.tar.gz` |
 | Checkpoint SHA-256 | `5dfc4d77b9e459de7f68e545228d24b88d3bbe98f1575334bc8633ff76647b30` (392 entries) |
 | Working database SHA-256 | `64136f4860569e3eecc37c0324644f325dea859872cb7531645364088a4e218d` (unchanged) |
@@ -18,9 +18,13 @@
 | Environment | Android 13 / ARM64 / Termux; Node `v24.22.3`; npm `12.2.3`; TypeScript `5.9.3`; Next.js `16.4.6` webpack; SQLite `3.54.1`; OpenSSL `3.6.5` |
 | Prepared by | Implementation agent; this is not an independent acceptance verdict |
 
-> **Verdict rule:** a capability is `VERIFIED` only when the stated evidence was exercised in this
-> execution pass. A configured workflow, a written procedure or a local Android result is not Linux
-> CI evidence. No external account, remote, paid service, deployment or reviewer was used.
+> **Gate closure update (2026-12-03):** this report records the earlier local execution pass. Current
+> evidence and status are in `PHASE_1_GATE_CLOSURE_EVIDENCE.md`: the remote and code commit exist,
+> Linux CI run `47088481441` passed at `83be422…`, ruleset `28654669` is active, off-device backup is
+> `DEFERRED BY OWNER`, and the independent reviewer returned `PARTIAL — approval withheld` because the
+> raw public CI log is not anonymously readable. Statements below about “no remote”, “no CI run”, “no
+> ruleset”, “no reviewer” or “nothing committed” are historical to that earlier pass, not the current
+> state. The accepted code was not changed by the gate closure work.
 
 ---
 
@@ -258,12 +262,12 @@ production_smoke=ok
 | Local repository backup/restore | `VERIFIED` | Synthetic test and archive checks pass | Local only |
 | Encrypted local backup/restore | `VERIFIED` | Round trip, database restore, checksum and tamper rejection pass | No independent key custody |
 | Production-build runtime smoke | `VERIFIED` | `/` `200`, health healthy, unknown route `404` | `curl` smoke, not Playwright |
-| Linux CI workflow configuration | `PARTIAL` | Hardened workflow file and local `ci` parity | Never executed; no remote or run URL |
-| Linux Playwright E2E | `BLOCKED` | Seven tests configured for `next start` | Android cannot launch; no Linux run |
-| Branch protection | `BLOCKED` | No remote or successful check | Ruleset and blocked-merge test absent |
-| Encrypted off-device backup | `BLOCKED` | Encrypted local bundle only | No destination, escrow, retention, RPO/RTO or off-site restore |
-| Independent clean-room acceptance | `MISSING` | Procedure documented; reviewer fields blank | No reviewer or signed verdict |
-| Immutable acceptance target | `PARTIAL` | Exact working-tree boundary recorded | No commit; tree remains mutable |
+| Linux CI workflow configuration | `VERIFIED` | Run `47088481441` success at `83be422…`; job `Linux verification` | Exact raw log lines not anonymously readable |
+| Linux Playwright E2E | `VERIFIED` | Public CI annotation: `7 passed (3.0s)` | Chromium/foundation scope only |
+| Branch protection | `PARTIAL` | Ruleset `28654669` active; failing-check PR #1 reported `BLOCKED` and was closed unmerged | Direct-push, force-push and deletion rejection not live-tested |
+| Encrypted off-device backup | `DEFERRED BY OWNER` | No account, bucket, charge or upload | No off-device copy, escrow, retention, RPO/RTO or remote restore |
+| Independent clean-room acceptance | `PARTIAL` | Separate reviewer session `ses_dc42ce48affeAxDPAS4XsyZjRu`; report SHA-256 `e3bb42e0…`; verdict `PARTIAL — approval withheld` | Raw public CI log inaccessible anonymously; owner waiver or read-only log access required |
+| Immutable acceptance target | `VERIFIED` | `main` and `origin/main` both `83be422…`; clean checkout | None for the target SHA |
 | Phase 1 acceptance | `PARTIAL` | Local remediation is real | Authoritative and independent gates absent |
 
 ### 6.1 Explicitly not verified
@@ -340,13 +344,13 @@ fresh clone, the exact commit SHA, a clean status, `npm ci`, the full local chai
 database integrity checks and `git fsck`. The reviewer must not edit the branch or accept a different
 SHA.
 
-Readiness status: `PARTIAL`.
+Readiness status: `PARTIAL` — review executed, approval withheld.
 
 - Procedure exists: `VERIFIED`.
-- Immutable commit: `MISSING` (nothing committed).
-- Reviewer appointed: `MISSING`.
-- Reviewer access: `MISSING`.
-- Signed verdict: `MISSING`.
+- Immutable commit: `VERIFIED` (`83be422…`).
+- Reviewer appointed: `VERIFIED` (separate OpenCode session `ses_dc42ce48affeAxDPAS4XsyZjRu`).
+- Reviewer access: `PARTIAL` (anonymous public clone; raw Actions logs return `403`/sign-in).
+- Signed verdict: `PARTIAL` (attributable report; approval withheld for blocking finding B-1).
 
 The implementation agent cannot satisfy the independence requirement by reviewing its own work.
 
@@ -358,13 +362,13 @@ Phase 1 remains **PARTIAL** and is not accepted.
 
 Locally, the implementation is real and exercised: the check chain passes, the production build
 serves the expected routes, the encrypted backup drill rejects tampering and restores isolated data,
-and the working database was not modified. Authoritative Linux execution, branch protection,
-off-device encrypted recovery and independent acceptance do not exist yet.
+and the working database was not modified. Authoritative Linux CI and branch protection now exist.
+Off-device encrypted recovery is deferred by the owner. Independent review was executed, but approval
+is withheld because the raw public CI log is not anonymously readable.
 
 **Do not start Phase 2.**
 
-The next action is the owner decision in §7.1. After that, commit the exact boundary, push to the
-approved remote, run the Linux workflow at the exact SHA, configure and test the ruleset if a proper
-remote is approved, transfer the encrypted backup to the approved destination, and appoint the
-clean-room reviewer. Update this report and the capability matrix only from the resulting exercised
-evidence.
+The current next action is in `PHASE_1_GATE_CLOSURE_EVIDENCE.md` §7: the owner must provide read-only
+Actions log access for the reviewer or record an explicit time-boxed waiver for the raw public-log
+evidence gap. The earlier commit/push/CI/ruleset steps are complete and must not be repeated. Phase 2,
+deployment and client contact remain unauthorized.

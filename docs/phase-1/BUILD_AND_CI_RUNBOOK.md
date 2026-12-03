@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-BUILD-01 |
-| Version | 1.2 |
+| Version | 1.3 — Linux CI evidence recorded |
 | Date | 2026-12-03 |
-| Status | Local Android and production-build smoke verified; Linux CI and Playwright ready but unexecuted |
+| Status | Local Android and production-build smoke verified; Linux CI run `47088481441` passed; branch ruleset active |
 | Repository | `/data/data/com.termux/files/home/website-brand` |
 | Baseline commit | `f4d1c58` |
 | Related | ADR-009, ADR-034, `PHASE_1_IMPLEMENTATION_REPORT.md` |
@@ -17,7 +17,7 @@
 | Environment | Role | Status |
 |---|---|---|
 | Android 13 / ARM64 (Termux) | Local development, type-check, tests, webpack build, runtime smoke | Verified |
-| Linux x86_64, Node 24.22.3 | Authoritative CI: clean install, type-check, build, production Playwright E2E, audit | Workflow pinned and ready; no remote/run |
+| Linux x86_64, Node 24.22.3 | Authoritative CI: clean install, type-check, build, production Playwright E2E, audit | Run `47088481441` passed at `83be422…` |
 | Production | Public hosting | Not selected, not in Phase 1 |
 
 Android is not a production host, CI runner, TLS terminator, email sender or backup target.
@@ -263,8 +263,11 @@ database, before running production-build E2E.
 
 ### 8.3 Status
 
-**The workflow has not run.** There is no remote, runner authorization or CI provider configuration.
-Do not describe CI as green until a run URL and exact SHA exist.
+**The workflow has run.** GitHub Actions run `47088481441` (workflow `Phase 1 CI`, job
+`Linux verification`) completed `success` at `83be42297f612854e94409d2a2eb954779b51210` on
+`ubuntu-24.04`. The public job page/API confirms `7 passed` Playwright; the raw job log is not
+anonymously readable, so exact log lines remain unverified by the independent reviewer. Do not
+describe a different SHA or a later run as green without its own run URL and evidence.
 
 ---
 
@@ -296,8 +299,9 @@ Error: Unsupported platform: android
 Playwright cannot initialise on Android. Do not attempt to install Linux browsers on the device.
 Use the CDP/Puppeteer local path for manual browser checks; it is not a substitute for CI E2E.
 
-Status: production-build smoke verified locally with `curl`; the Playwright suite is
-**BLOCKED** until it runs on Linux CI.
+Status: production-build smoke verified locally with `curl`; the Playwright suite passed on Linux
+CI with the public annotation `7 passed (3.0s)`. Local Android execution remains unsupported and is
+not claimed as E2E evidence.
 
 ---
 
@@ -332,8 +336,9 @@ encryption, verifies the source SHA-256, restores the repository archive and cop
 integrity checking. It never writes to the working database. `npm run test:encrypted-backup`
 proves the round trip, excluded paths and tamper rejection locally.
 
-The encrypted artifact is still on-device until an owner-approved off-device destination and key
-custody are configured. The off-device requirement remains **BLOCKED**.
+The encrypted artifact is still on-device. The owner **DEFERRED** a separate off-device backup
+service on 2026-12-03; no account, bucket, charge or upload exists. Independent key custody,
+retention, RPO/RTO and a remote restore drill remain unresolved. Do not claim disaster recovery.
 
 ---
 

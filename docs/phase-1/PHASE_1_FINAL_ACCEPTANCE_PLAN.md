@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-FAP-01 |
-| Version | 1.1 |
+| Version | 1.2 — post-review gate closure status |
 | Date | 2026-12-03 |
 | Status | **Execution partially complete — Phase 1 acceptance is `PARTIAL`** |
-| Assessment basis | Read-only repository inspection plus safe local execution on 2026-12-03 |
-| Current branch / commit | `main` / `22f83c26501da90bac87c3aac6f565175293883d` |
-| Git remote | None (`REMOTE_COUNT=0`) |
-| Working tree | Uncommitted; the exact current boundary and evidence are in `PHASE_1_FINAL_EXECUTION_REPORT.md` |
+| Assessment basis | Read-only repository inspection, safe local execution and independent review on 2026-12-03 |
+| Current branch / commit | `main` / `83be42297f612854e94409d2a2eb954779b51210` |
+| Git remote | `origin` — `https://github.com/saifihaji3765-cmd/website-brand-system.git` (public) |
+| Working tree | Accepted code clean at the target; documentation-only gate closure updates follow the target |
 | Phase 1A verdict | `PARTIAL` — locally verified, not finally accepted |
 | Phase 2 | **Not started and must not start until Phase 1 acceptance is complete** |
 | Prepared by | Implementation agent; this is not an independent acceptance verdict |
@@ -18,9 +18,14 @@
 > execution pass implemented the pinned Linux workflow, production-build Playwright configuration,
 > expanded E2E suite, encrypted local backup/restore and review procedure. It did not commit, push,
 > run CI, configure branch protection, create an external account, configure an off-device
-> destination or appoint an independent reviewer. `PHASE_1_FINAL_EXECUTION_REPORT.md` is
-> authoritative for the current file list and evidence; historical "not executed" statements below
-> describe the original assessment baseline.
+> destination or appoint an independent reviewer.
+>
+> **Gate closure update (2026-12-03):** the code target is now `83be422…` on public `main`; Linux CI
+> run `47088481441` passed; ruleset `28654669` is active; off-device backup is `DEFERRED BY OWNER`;
+> and the independent reviewer returned `PARTIAL — approval withheld` because the raw public CI log
+> is not anonymously readable. `PHASE_1_GATE_CLOSURE_EVIDENCE.md` is authoritative for the current
+> A1–A13 status. Historical "not executed", "no remote", "no ruleset" or "no reviewer" statements
+> below describe the original assessment baseline and are not the current state.
 >
 > **Locked service levels:** `Essential Website`, `Signature Website`, `3D Experience — Core`,
 > `3D Experience — Advanced`, `Immersive Full 3D`. These names are unchanged and must not be
