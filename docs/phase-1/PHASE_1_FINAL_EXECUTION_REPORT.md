@@ -9,8 +9,9 @@
 | Phase 1 acceptance | **Not accepted** |
 | Phase 2 | **Not started; not authorized** |
 | Code target | `83be42297f612854e94409d2a2eb954779b51210` |
+| Current `main` | `bb517ef960953b82402eb6c1169fe2c3f4698bc0` — documentation-only commits after the code target |
 | Git remote | `origin` — `https://github.com/saifihaji3765-cmd/website-brand-system.git` (public) |
-| Working tree | Documentation-only gate closure updates after the accepted code target; accepted code unchanged |
+| Working tree | Clean at the documentation HEAD; accepted code unchanged |
 | Recovery checkpoint | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-phase1-final-execution-pre-20261203T121059.tar.gz` |
 | Checkpoint SHA-256 | `5dfc4d77b9e459de7f68e545228d24b88d3bbe98f1575334bc8633ff76647b30` (392 entries) |
 | Working database SHA-256 | `64136f4860569e3eecc37c0324644f325dea859872cb7531645364088a4e218d` (unchanged) |
@@ -22,7 +23,9 @@
 > evidence and status are in `PHASE_1_GATE_CLOSURE_EVIDENCE.md`: the remote and code commit exist,
 > Linux CI run `47088481441` passed at `83be422…`, ruleset `28654669` is active, off-device backup is
 > `DEFERRED BY OWNER`, and the independent reviewer returned `PARTIAL — approval withheld` because the
-> raw public CI log is not anonymously readable. Statements below about “no remote”, “no CI run”, “no
+> raw public CI log is not anonymously readable. A control test against an unrelated public repository
+> (`actions/checkout`) also returned `403`, confirming a GitHub platform policy rather than a defect in
+> this repository. Statements below about “no remote”, “no CI run”, “no
 > ruleset”, “no reviewer” or “nothing committed” are historical to that earlier pass, not the current
 > state. The accepted code was not changed by the gate closure work.
 
