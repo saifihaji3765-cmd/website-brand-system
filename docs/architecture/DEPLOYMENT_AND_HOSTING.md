@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document ID | ARCH-13 |
-| Version | 1.1 — Phase 1A operating-policy revision |
-| Date | 2026-12-02 |
-| Status | Draft for owner review |
-| Production host | **UNRESOLVED** (U9) |
+| Version | 1.2 — Cloudflare Pages direction recorded |
+| Date | 2026-12-03 |
+| Status | Direction selected; deployment not authorized |
+| Production host | Cloudflare Pages — selected direction only; no account, project or deployment |
 | Current host | Android 13 / Termux — development only, **not production** |
 
 ---
@@ -57,6 +57,12 @@ Preview deployments that contain client work must be protected (auth or unguessa
 `noindex`.
 
 ## 4. Hosting options
+
+> **Owner decision (2026-12-03):** Cloudflare Pages is the selected hosting direction for the public
+> website. This is a direction only: no account, project, domain, build, preview, production
+> deployment or paid plan is authorized. The options below remain the earlier evaluation and must be
+> reconciled with ADR-035 before Phase 2 implementation. Private controllers, credentials, internal
+> dashboards and client data stay outside the public repository and public hosting project.
 
 | Option | Advantages | Disadvantages | Status |
 |---|---|---|---|
@@ -272,7 +278,7 @@ Runbooks live with the code, are versioned and tested.
 
 | ID | Question | Owner | Phase |
 |---|---|---|---|
-| H1 | Hosting provider and plan | Owner | 2 |
+| H1 | Cloudflare Pages direction selected; account/plan/deployment approval pending | Owner | 2 |
 | H2 | Region/data residency | Owner + legal | 8 |
 | H3 | Database/storage providers | Owner | 8 |
 | H4 | Email provider and domain | Owner | 4 |

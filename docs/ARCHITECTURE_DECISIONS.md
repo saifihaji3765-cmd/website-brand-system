@@ -850,6 +850,66 @@ tests pass (7 files / 32 tests); local migration and production webpack build pa
 
 ---
 
+## ADR-035 — Cloudflare Pages selected as public hosting direction
+
+**Status:** ACCEPTED DIRECTION — 2026-12-03. Deployment is not authorized.
+
+**Context:** Phase 2 will introduce the public website. The owner confirmed a hosting direction so
+implementation does not silently select a platform, but no phase, requirement or approval gate for a
+public deployment has been reached.
+
+**Decision:** Cloudflare Pages is the selected hosting direction for the public website. No account,
+project, domain, build, preview, production deployment or paid plan may be created until the relevant
+phase, requirements and owner approval gates are reached. OpenCode remains the primary engineering
+and orchestration environment. The private development environment, agent controller, credentials,
+internal dashboards and client data remain private and must not be placed in the public repository or
+public hosting project.
+
+**Consequences**
+
+- Phase 2 planning must target Cloudflare Pages rather than reopening a general hosting comparison.
+- Static/public assets and any future server-side capability must be separated explicitly before
+  implementation; this ADR does not decide build adapters, data stores or regions.
+- No deployment, client contact, paid service or financial commitment is authorized by this ADR.
+- Any later change of direction requires a new owner decision recorded here.
+
+**Alternatives rejected:** selecting another host without owner approval; deploying during Phase 1;
+placing private controllers, credentials, dashboards or client data in a public project.
+
+**Links:** `architecture/DEPLOYMENT_AND_HOSTING.md`, `IMPLEMENTATION_ROADMAP.md`,
+`architecture/AUTONOMOUS_OPERATING_POLICY.md`.
+
+---
+
+## ADR-036 — Separate off-device backup service deferred by owner
+
+**Status:** DEFERRED BY OWNER — 2026-12-03.
+
+**Context:** Phase 1 verified local plaintext and AES-256-GCM encrypted backup/restore tooling, but an
+off-device copy requires an external account, credentials, budget and key custody. The owner decided
+not to provision a separate paid or third-party backup service at this stage.
+
+**Decision:** Do not create a paid backup account, bucket, charge or upload. Keep GitHub as the
+remote source-control platform and preserve all existing backup tooling and recovery files unchanged.
+Record the deferral and its recovery risk explicitly instead of claiming disaster recovery.
+
+**Consequences**
+
+- GitHub repository history is preserved; databases, uploads, project assets, local runtime data,
+  secrets and credentials are not automatically backed up by GitHub source control.
+- Device loss, theft or malware can destroy both the local backup archive and any locally held key.
+- Provider, region, budget cap, destination, object lock/versioning, credential scope, key custody,
+  retention, RPO/RTO and restore-drill cadence remain owner decisions.
+- The deferral does not authorize Phase 2, deployment, payments or external client communication.
+
+**Alternatives rejected:** provisioning any bucket or paid service now; committing secrets or backups
+to GitHub; removing the existing backup/restore scripts; describing GitHub as complete DR.
+
+**Links:** `phase-1/BACKUP_AND_RECOVERY.md`, `phase-1/PHASE_1_GATE_CLOSURE_EVIDENCE.md`,
+`phase-1/PHASE_1_FINAL_EXECUTION_REPORT.md`.
+
+---
+
 ## Decision change procedure
 
 1. Proposal written with context, options, consequences and evidence.

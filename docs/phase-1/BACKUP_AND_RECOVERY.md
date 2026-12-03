@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-BACKUP-01 |
-| Version | 1.2 |
+| Version | 1.3 — owner backup deferral recorded |
 | Date | 2026-12-03 |
-| Status | Local plaintext and encrypted backup/restore verified; off-device copy pending owner action |
+| Status | Local plaintext and encrypted backup/restore verified; separate off-device backup **DEFERRED BY OWNER** on 2026-12-03 |
 | Scope | Repository source archives and SQLite foundation database |
 | Backup location used | `/data/data/com.termux/files/usr/tmp/opencode/backups/` |
 | Related | `PHASE_1_IMPLEMENTATION_REPORT.md`, `DATABASE_SCHEMA_REFERENCE.md`, `BUILD_AND_CI_RUNBOOK.md` |
@@ -13,6 +13,38 @@
 > No production data exists in Phase 1. This document proves that the source tree and development
 > database can be archived and restored. It does not establish a production RPO/RTO, encrypted
 > off-site storage, point-in-time recovery or a managed database backup service.
+>
+> **Owner decision (2026-12-03):** no separate paid or third-party backup service is provisioned at
+> this stage. GitHub remains the remote source-control platform only. It preserves repository
+> history; it does **not** automatically back up databases, user-uploaded files, project assets,
+> local runtime data, secrets or credentials. Those categories require separate controls.
+
+---
+
+## 0. Owner decision — off-device backup deferred
+
+| Field | Value |
+|---|---|
+| Status | **DEFERRED BY OWNER** — 2026-12-03 |
+| Decision | Do not create a paid backup account, provision a bucket, purchase a service, or upload backup data |
+| Source control | GitHub remains the remote source-control platform; repository history only |
+| Preserved work | Existing local backup scripts, encrypted bundle scripts, restore scripts and recovery files are unchanged |
+| Accepted risk | Device loss, theft or malware can destroy both the local archive and any locally held key; there is no off-device disaster-recovery copy |
+| Deferred decisions | Provider, region, budget cap, bucket name, object lock/versioning, credential scope, key custody/escrow, retention, RPO/RTO and restore-drill cadence |
+| Reopen condition | Explicit owner approval of provider, region, budget, destination and key custody |
+
+### 0.1 What GitHub does and does not back up
+
+| Data category | Covered by GitHub repository history? | Current Phase 1 handling |
+|---|---|---|
+| Tracked source, tests, docs, workflow | Yes, via commits and tags | Committed and pushed to `main` |
+| Database (`.data/*.db`, WAL/SHM) | No | Local `VACUUM INTO` copies only; never committed |
+| User-uploaded files and project assets | No | No uploads exist in Phase 1; future uploads need their own storage/backup control |
+| Local runtime data, logs, build output | No | Excluded from Git and archives; remain device-local |
+| Secrets and credentials | No — and must never be committed | `.env.example` only; real values remain outside the repository |
+
+Do not describe GitHub source control as disaster recovery for any row above except tracked repository
+history. Do not claim an off-device encrypted copy exists.
 
 ---
 
@@ -166,8 +198,10 @@ round-trips them, checks excluded paths, verifies database content and confirms 
 tamper is rejected. It passed locally on 2026-12-03.
 
 Key custody is not yet assigned. The encrypted file and its key are still on the same device, so
-device loss still destroys both. Off-device backup remains **BLOCKED** until the owner approves a
-destination, account ownership, key escrow/custody and a restore-drill cadence.
+device loss still destroys both. A separate off-device backup is **DEFERRED BY OWNER** on
+2026-12-03: no account, bucket, charge or upload was created. Do not claim disaster recovery or an
+off-site encrypted copy. The toolchain is preserved and can be reused if the owner later approves a
+destination and key custody.
 
 ---
 
@@ -279,6 +313,10 @@ Phase 1 does not define production retention. Before production use, the owner m
 bundle is ready for transfer, but no remote destination, account, billing or key custody has been
 approved. Do not call off-device backup complete until an encrypted copy is stored remotely, the
 key is held separately, and a clean restore is exercised from that remote copy.
+
+**Owner decision:** these items are deferred, not satisfied. No provider, region, budget cap,
+bucket, object-lock/versioning setting, restore cadence or key custody has been approved. Reopen this
+section only on explicit owner authorization; until then the risk in §0 remains accepted.
 
 ---
 
