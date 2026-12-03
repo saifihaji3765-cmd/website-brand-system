@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-GCE-01 |
-| Version | 1.1 — post-merge evidence |
+| Version | 1.2 — post-merge evidence |
 | Date | 2026-12-03 |
 | Overall Phase 1 status | **PARTIAL** |
 | Phase 2 | **NOT STARTED — not authorized** |
 | Accepted code target | `83be42297f612854e94409d2a2eb954779b51210` |
-| Current `main` (documentation HEAD) | `bb517ef960953b82402eb6c1169fe2c3f4698bc0` — documentation-only commits after the code target |
+| Current `main` | Documentation-only commits after the code target; the code target stays fixed at `83be422…` (see §3.4) |
 | Code boundary | 27 paths, 3407 insertions, 256 deletions; clean checkout at the exact SHA |
 | Linux CI | GitHub Actions run `47088481441`, workflow `Phase 1 CI`, job `Linux verification`, `success` at the exact SHA |
 | Branch ruleset | `phase-1-main-protection`, ID `28654669`, `enforcement: active`, empty bypass list |
@@ -126,10 +126,11 @@ The two documentation updates after the code target were required to use the pro
 |---|---|---|---|---|
 | #2 `docs/phase1-gate-decisions` | `d7bcd10` | `Linux verification` pass (run `47106395351`) | `53df146` | Squash-merged; head branch deleted |
 | #3 `docs/phase1-head-disambiguation` | `1b66a85` | `Linux verification` pass (run `47107300706`) | `bb517ef` | Squash-merged; head branch deleted |
+| #4 `docs/phase1-gate-evidence-final` | `9982df1` | `Linux verification` pass (run `47108551214`) | `0b39734` | Squash-merged; head branch deleted |
 
-Both push runs on the resulting `main` commits (`47106701994`, `47107584246`) also completed
-`success`. This exercises the PR + passing-check path for real changes, but it does not exercise
-direct-push, force-push or deletion rejection.
+The push runs on the resulting `main` commits (`47106701994`, `47107584246`, `47108867696`) also
+completed `success`. This exercises the PR + passing-check path for real changes, but it does not
+exercise direct-push, force-push or deletion rejection.
 
 ---
 
