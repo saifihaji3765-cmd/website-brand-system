@@ -9,7 +9,7 @@
 | Phase 1 acceptance | **Not accepted** |
 | Phase 2 | **Not started; not authorized** |
 | Code target | `83be42297f612854e94409d2a2eb954779b51210` |
-| Current `main` | `bb517ef960953b82402eb6c1169fe2c3f4698bc0` — documentation-only commits after the code target |
+| Current `main` | Documentation-only commits after the code target; the code target stays fixed at `83be422…` (see gate evidence §3.4) |
 | Git remote | `origin` — `https://github.com/saifihaji3765-cmd/website-brand-system.git` (public) |
 | Working tree | Clean at the documentation HEAD; accepted code unchanged |
 | Recovery checkpoint | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-phase1-final-execution-pre-20261203T121059.tar.gz` |
@@ -25,7 +25,9 @@
 > `DEFERRED BY OWNER`, and the independent reviewer returned `PARTIAL — approval withheld` because the
 > raw public CI log is not anonymously readable. A control test against an unrelated public repository
 > (`actions/checkout`) also returned `403`, confirming a GitHub platform policy rather than a defect in
-> this repository. Statements below about “no remote”, “no CI run”, “no
+> this repository. The reviewer's addendum (`P1-CRR-ADD-01`, SHA-256 `cd203585…`) confirmed the
+> supplied export's hash and contents but kept B-1 open because the export lacks independent
+> provenance. Statements below about “no remote”, “no CI run”, “no
 > ruleset”, “no reviewer” or “nothing committed” are historical to that earlier pass, not the current
 > state. The accepted code was not changed by the gate closure work.
 
