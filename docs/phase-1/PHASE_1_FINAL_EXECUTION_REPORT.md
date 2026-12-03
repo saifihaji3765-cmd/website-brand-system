@@ -25,7 +25,9 @@
 > `DEFERRED BY OWNER`, and the independent reviewer returned `PARTIAL — approval withheld` because the
 > raw public CI log is not anonymously readable. A control test against an unrelated public repository
 > (`actions/checkout`) also returned `403`, confirming a GitHub platform policy rather than a defect in
-> this repository. Statements below about “no remote”, “no CI run”, “no
+> this repository. The reviewer's addendum (`P1-CRR-ADD-01`, SHA-256 `cd203585…`) confirmed the
+> supplied export's hash and contents but kept B-1 open because the export lacks independent
+> provenance. Statements below about “no remote”, “no CI run”, “no
 > ruleset”, “no reviewer” or “nothing committed” are historical to that earlier pass, not the current
 > state. The accepted code was not changed by the gate closure work.
 

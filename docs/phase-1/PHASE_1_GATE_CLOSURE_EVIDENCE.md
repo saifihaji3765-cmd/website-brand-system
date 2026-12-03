@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-GCE-01 |
-| Version | 1.2 — post-merge evidence |
+| Version | 1.3 — post-merge evidence and reviewer addendum |
 | Date | 2026-12-03 |
 | Overall Phase 1 status | **PARTIAL** |
 | Phase 2 | **NOT STARTED — not authorized** |
@@ -13,7 +13,7 @@
 | Linux CI | GitHub Actions run `47088481441`, workflow `Phase 1 CI`, job `Linux verification`, `success` at the exact SHA |
 | Branch ruleset | `phase-1-main-protection`, ID `28654669`, `enforcement: active`, empty bypass list |
 | Off-device backup | **DEFERRED BY OWNER** — no account, bucket, charge or upload |
-| Independent review | **PARTIAL — approval withheld** by separate OpenCode reviewer session `ses_dc42ce48affeAxDPAS4XsyZjRu`; report SHA-256 `e3bb42e0c9edec77f3ca61abcdc649aa72998f46b626b4cabfbee9e6f813c61d` |
+| Independent review | **PARTIAL — approval withheld** by separate OpenCode reviewer session `ses_dc42ce48affeAxDPAS4XsyZjRu`; report SHA-256 `e3bb42e0c9edec77f3ca61abcdc649aa72998f46b626b4cabfbee9e6f813c61d`; addendum SHA-256 `cd203585b28aafac1ee797b088e8fecc7a6c8f75e534a01a1810c81ff110b773`; B-1 open, narrowed to export provenance |
 
 > This document records exercised evidence and owner decisions. It is not a Phase 1 acceptance
 > certificate. It does not authorize Phase 2, deployment, paid services or client contact.
@@ -55,7 +55,7 @@ count. This deviation is recorded, not hidden.
 | A9 | Database recovery | **VERIFIED** | Working DB SHA-256 `64136f4860569e3eecc37c0324644f325dea859872cb7531645364088a4e218d`; integrity `ok`; schema version `1`; isolated copy restore and integrity checks passed | No production database or PITR |
 | A10 | Security regression | **VERIFIED** | 47/47 local tests include policy/authorization, audit immutability, incident closure and redaction probes; CI repeated the suite on Linux | Production identity/secret manager remain future work |
 | A11 | Scope containment | **VERIFIED** | Exactly five service names present; routes limited to foundation page and `/api/health`; no customer-facing forms, uploads, payments, CRM or Phase 2 capability | None for Phase 1 |
-| A12 | Independent acceptance | **PARTIAL** | Separate OpenCode reviewer session completed a read-only clean-room review at the exact SHA and issued an attributable **PARTIAL — approval withheld** verdict. Blocking finding B-1: exact public CI log lines are not anonymously readable. A control test shows the same `403` for an unrelated public repository, so this is a GitHub platform policy, not a defect in this repository. No code defect, secret exposure, scope violation or immutability failure was found. | Reviewer approval is withheld; the owner must provide read-only log access or record an explicit waiver |
+| A12 | Independent acceptance | **PARTIAL** | Separate OpenCode reviewer session completed a read-only clean-room review at the exact SHA and issued an attributable **PARTIAL — approval withheld** verdict, reaffirmed in addendum `P1-CRR-ADD-01` (SHA-256 `cd203585…`). Blocking finding B-1 is now narrowed: anonymous log access fails platform-wide, the supplied export hash and contents match, but the export is builder-supplied and has no GitHub signature or independent custody. No code defect, secret exposure, scope violation or immutability failure was found. | B-1 remains open on provenance; closure requires reviewer-controlled authenticated retrieval or an explicit owner waiver |
 | A13 | Owner closure | **PARTIAL** | Owner issued gate decisions on 2026-12-03 and explicitly deferred backup; no final Phase 1 acceptance or residual-risk waiver has been recorded after the reviewer verdict | Owner must record acceptance or a time-boxed explicit waiver |
 
 **Phase 1 acceptance threshold:** not met. A4 is `PARTIAL`, A8 is `DEFERRED BY OWNER`, A12 is
@@ -120,7 +120,7 @@ independently queried ruleset settings and recorded as `PARTIAL`, not as live-te
 
 ### 3.4 Documentation PRs merged through the active ruleset
 
-The two documentation updates after the code target were required to use the protected PR path:
+The documentation updates after the code target were required to use the protected PR path:
 
 | PR | Head commit | Required check | Merge commit | Result |
 |---|---|---|---|---|
@@ -128,9 +128,11 @@ The two documentation updates after the code target were required to use the pro
 | #3 `docs/phase1-head-disambiguation` | `1b66a85` | `Linux verification` pass (run `47107300706`) | `bb517ef` | Squash-merged; head branch deleted |
 | #4 `docs/phase1-gate-evidence-final` | `9982df1` | `Linux verification` pass (run `47108551214`) | `0b39734` | Squash-merged; head branch deleted |
 
-The push runs on the resulting `main` commits (`47106701994`, `47107584246`, `47108867696`) also
-completed `success`. This exercises the PR + passing-check path for real changes, but it does not
-exercise direct-push, force-push or deletion rejection.
+Later documentation PRs, including the one that adds this addendum reference, used the same path and
+also required `Linux verification` to pass before merge. The push runs on the resulting `main`
+commits (`47106701994`, `47107584246`, `47108867696`) completed `success`. This exercises the PR +
+passing-check path for real changes, but it does not exercise direct-push, force-push or deletion
+rejection.
 
 ---
 
@@ -160,7 +162,9 @@ and any locally held key. See `docs/phase-1/BACKUP_AND_RECOVERY.md` §0 and ADR-
 | Review window | 2026-12-03T12:13:44Z to 2026-12-03T12:25:45Z |
 | Report | `/data/data/com.termux/files/usr/tmp/opencode/review/INDEPENDENT_REVIEW_REPORT.md` |
 | Report SHA-256 | `e3bb42e0c9edec77f3ca61abcdc649aa72998f46b626b4cabfbee9e6f813c61d` |
-| Verdict | **PARTIAL — approval withheld** |
+| Addendum | `P1-CRR-ADD-01`, `/data/data/com.termux/files/usr/tmp/opencode/review/INDEPENDENT_REVIEW_ADDENDUM.md` |
+| Addendum SHA-256 | `cd203585b28aafac1ee797b088e8fecc7a6c8f75e534a01a1810c81ff110b773` |
+| Verdict | **PARTIAL — approval withheld** (addendum reaffirms) |
 | Blocking findings | 1 |
 | Non-blocking findings | 3 |
 
@@ -197,6 +201,14 @@ policy, not a repository misconfiguration.
 (3.0s)`. Because the builder downloaded it, it is not independent evidence on its own and does not
 close B-1. A reviewer can use it only as a comparison artefact after an authenticated re-download.
 
+**Reviewer addendum `P1-CRR-ADD-01`:** the reviewer independently reproduced the `403` control,
+recomputed the export hash (`545` lines, `72,909` bytes, digest match), confirmed the key lines after
+ANSI normalization, and checked job name, target SHA, step sequence, timestamps and secret hygiene
+against public metadata. The reviewer kept B-1 open because a checksum proves only that the file has
+not changed since receipt; it does not prove GitHub produced it. There is no GitHub signature,
+trusted timestamp or independent chain of custody. The addendum reclassifies B-1 as a platform-wide
+anonymous-access limitation plus builder-supplied provenance, not a repository-specific problem.
+
 ### 5.3 Non-blocking findings
 
 | ID | Finding | Disposition |
@@ -214,7 +226,7 @@ close B-1. A reviewer can use it only as a comparison artefact after an authenti
 | Owner/admin can still edit or delete the ruleset | Accepted platform limitation | Empty bypass list blocks pushes, but GitHub does not let a sole owner be immune to their own admin rights |
 | Direct-push, force-push and deletion rejection not live-tested | `PARTIAL` | Ruleset settings independently queried; real attempts skipped to protect `main` |
 | No off-device backup | **DEFERRED BY OWNER** | Reopen only with explicit provider, region, budget, destination and key-custody approval |
-| Public CI log lines not anonymously readable | `PARTIAL` | GitHub requires authentication for all public-repo logs (control: `actions/checkout` also `403`). Owner must provide read-only authenticated access for a re-review or record an explicit waiver |
+| Public CI log lines not anonymously readable | `PARTIAL` | GitHub requires authentication for all public-repo logs (control: `actions/checkout` also `403`). The builder export matches its hash but lacks independent provenance. Owner must enable reviewer-controlled authenticated retrieval or record an explicit waiver |
 | Chromium-only foundation E2E | Accepted Phase 1 scope | Add broader journeys in later phases |
 | SQLite-only production-style guarantees | `PARTIAL` | Reimplement and test against the production database when selected |
 | Local working database not migrated to v2 | `PARTIAL` | Migration `2` verified on isolated copies only; working DB intentionally unchanged |
@@ -230,15 +242,15 @@ regression chain, Linux CI run metadata, Playwright annotation, local backup/res
 regression and scope. Gate 1 is active and its PR path is exercised, but direct-push, force-push and
 deletion rejection are not live-tested. Gate 2 is explicitly deferred by the owner. Gate 3 is an
 executed independent review with approval withheld because GitHub requires authentication to read
-Actions logs, so the reviewer could not read the raw log anonymously.
+Actions logs and the reviewer will not treat a builder-supplied export as authenticated evidence.
 
 **Next concrete action:** the owner must choose one of these and record it:
 
-1. Provide the reviewer an authenticated, read-only GitHub credential scoped to Actions log reading,
-   so the reviewer can re-download run `47088481441`, compute SHA-256
+1. Enable reviewer-controlled, authenticated read-only access (`Actions: read`) so the reviewer can
+   download run `47088481441` directly, compute SHA-256
    `a9909b70528284f43fa9ca73495caee157f8bab7cdb33b026f66d89e8cab46dc`, verify the exact lines and
-   issue an amended verdict. The credential must not be pasted into the repository or transcript and
-   must be revoked after use; or
+   issue an amended verdict. A builder-supplied token or export is not sufficient. The credential
+   must not be pasted into the repository or transcript and must be revoked after use; or
 2. Record an explicit, time-boxed owner waiver accepting the public run/job metadata, public
    Playwright annotation, public workflow definition, public ruleset, the signed-in log export hash
    and the reviewer's local reproduction in lieu of anonymous raw-log text.
