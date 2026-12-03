@@ -24,12 +24,18 @@
     "test:watch": "vitest",
     "test:e2e": "npm run test:e2e --workspace @website-brand/web",
     "test:backup": "bash scripts/test-backup-restore.sh",
+    "test:encrypted-backup": "bash scripts/test-encrypted-backup.sh",
     "backup": "bash scripts/backup-repository.sh",
+    "backup:keygen": "node scripts/encrypted-backup.mjs keygen",
+    "backup:encrypt": "bash scripts/encrypted-backup.sh",
+    "backup:decrypt": "bash scripts/restore-encrypted-backup.sh",
     "restore": "bash scripts/restore-repository.sh",
     "db:migrate": "tsx packages/foundation/src/db/migrate-cli.ts",
+    "db:migrate:fresh": "bash scripts/migrate-fresh.sh",
     "db:backup": "tsx packages/foundation/src/db/backup-cli.ts",
     "audit:high": "npm audit --audit-level=high",
-    "ci": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run test:backup && npm run build"
+    "ci": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run test:backup && npm run test:encrypted-backup && npm run db:migrate:fresh && npm run build && npm run audit:high",
+    "ci:linux": "npm run ci && DATABASE_PATH=\"$PWD/.data/ci.db\" APP_URL=http://127.0.0.1:3000 npm run db:migrate && DATABASE_PATH=\"$PWD/.data/ci.db\" APP_URL=http://127.0.0.1:3000 npm run test:e2e"
   },
   "devDependencies": {
     "eslint": "10.16.0",

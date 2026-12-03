@@ -9,6 +9,7 @@ import {
 import { isSha256, newId, sha256 } from "../ids.js";
 import { addMinutesIso, isExpired, nowIso } from "../time.js";
 import {
+  classifyAction,
   evaluateAuthority,
   isDeniedAgentTool,
   type AuthorityClass,
@@ -137,6 +138,31 @@ interface AgentRow {
 interface PolicyVersionRow {
   id: string;
   status: PolicyVersionStatus;
+  content_json: string;
+  content_hash: string;
+}
+
+interface AuthorizationRow {
+  id: string;
+  action_type: AuthorizationActionType;
+  status: AuthorizationStatus;
+  subject_type: string;
+  subject_id: string;
+  subject_hash: string;
+  expires_at: string;
+}
+
+interface AuthorizationResolution {
+  provided: boolean;
+  valid: boolean;
+  reason: string;
+  recordId: string | null;
+}
+
+interface PolicyContentCheck {
+  ok: boolean;
+  routineActions: string[];
+  reason: string;
 }
 
 function requireText(value: string, field: string): string {
@@ -153,6 +179,58 @@ function parseJson<T>(value: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+function checkPolicyContent(contentJson: string, contentHash: string): PolicyContentCheck {
+  if (sha256(contentJson) !== contentHash) {
+    return {
+      ok: false,
+      routineActions: [],
+      reason: "Policy content hash does not match the stored version",
+    };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(contentJson);
+  } catch {
+    return { ok: false, routineActions: [], reason: "Policy content is not valid JSON" };
+  }
+
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return {
+      ok: false,
+      routineActions: [],
+      reason: "Policy content must be a JSON object",
+    };
+  }
+
+  const routineActions = (parsed as { routineActions?: unknown }).routineActions;
+  if (
+    !Array.isArray(routineActions) ||
+    !routineActions.every((action) => typeof action === "string" && action.trim().length > 0)
+  ) {
+    return {
+      ok: false,
+      routineActions: [],
+      reason: "Policy content must define routineActions as an array of action names",
+    };
+  }
+
+  return {
+    ok: true,
+    routineActions: routineActions.map((action) => action.trim()),
+    reason: "",
+  };
+}
+
+function authorizationActionMatches(actionType: string, authorizationAction: string): boolean {
+  const normalize = (value: string) => value.toLowerCase().replace(/[._:-]/g, "");
+  const requested = normalize(actionType);
+  const authorized = normalize(authorizationAction);
+  return (
+    requested === authorized || requested.endsWith(authorized) || authorized.endsWith(requested)
+  );
 }
 
 export function createPolicy(
@@ -211,7 +289,7 @@ export function getPolicyVersion(
 ): PolicyVersionRow | undefined {
   return db
     .prepare(
-      `SELECT id, status FROM policy_versions
+      `SELECT id, status, content_json, content_hash FROM policy_versions
        WHERE id = ?`,
     )
     .get(policyVersionId) as PolicyVersionRow | undefined;
@@ -223,7 +301,7 @@ export function getActivePolicyVersion(
 ): PolicyVersionRow | undefined {
   return db
     .prepare(
-      `SELECT id, status FROM policy_versions
+      `SELECT id, status, content_json, content_hash FROM policy_versions
        WHERE policy_id = ? AND status = 'active'`,
     )
     .get(policyId) as PolicyVersionRow | undefined;
@@ -237,9 +315,12 @@ export function registerAgent(
   if (!policy || policy.status !== "active") {
     throw new PolicyBlockedError("Agent requires an active policy version");
   }
+  if (sha256(policy.content_json) !== policy.content_hash) {
+    throw new PolicyBlockedError("Agent policy content does not match its recorded hash");
+  }
 
   if (input.toolAllowlist.some(isDeniedAgentTool)) {
-    throw new PolicyBlockedError("Agent tool allowlist contains a prohibited tool");
+    throw new PolicyBlockedError("Agent tool allowlist contains a prohibited or unregistered tool");
   }
 
   const maxRetries = input.maxRetries ?? 2;
@@ -278,28 +359,76 @@ export function getAgent(db: FoundationDatabase, agentId: string): AgentRow | un
     .get(agentId) as AgentRow | undefined;
 }
 
-function validAuthorizationForAction(
+function resolveAuthorizationForAction(
   db: FoundationDatabase,
   authorizationRequestId: string | undefined,
   input: AgentActionInput,
-): boolean {
-  if (!authorizationRequestId) {
-    return false;
+  actionType: string,
+  subjectType: string,
+  subjectId: string,
+): AuthorizationResolution {
+  const id = authorizationRequestId?.trim();
+  if (!id) {
+    return { provided: false, valid: false, reason: "", recordId: null };
   }
+
   const row = db
     .prepare(
-      `SELECT subject_hash, status, expires_at
+      `SELECT id, action_type, status, subject_type, subject_id, subject_hash, expires_at
        FROM authorization_requests WHERE id = ?`,
     )
-    .get(authorizationRequestId) as
-    { subject_hash: string; status: string; expires_at: string } | undefined;
-  return Boolean(
-    row &&
-    row.status === "authorized" &&
-    !isExpired(row.expires_at) &&
-    input.subjectHash &&
-    row.subject_hash === input.subjectHash,
-  );
+    .get(id) as AuthorizationRow | undefined;
+
+  if (!row) {
+    return {
+      provided: true,
+      valid: false,
+      reason: "Unknown authorization request",
+      recordId: null,
+    };
+  }
+  if (row.status !== "authorized") {
+    return {
+      provided: true,
+      valid: false,
+      reason: `Authorization request is not authorized (status: ${row.status})`,
+      recordId: row.id,
+    };
+  }
+  if (isExpired(row.expires_at)) {
+    return {
+      provided: true,
+      valid: false,
+      reason: "Authorization request has expired",
+      recordId: row.id,
+    };
+  }
+  if (!input.subjectHash || row.subject_hash !== input.subjectHash) {
+    return {
+      provided: true,
+      valid: false,
+      reason: "Authorization subject hash does not match the action",
+      recordId: row.id,
+    };
+  }
+  if (row.subject_type !== subjectType || row.subject_id !== subjectId) {
+    return {
+      provided: true,
+      valid: false,
+      reason: "Authorization subject does not match the action",
+      recordId: row.id,
+    };
+  }
+  if (!authorizationActionMatches(actionType, row.action_type)) {
+    return {
+      provided: true,
+      valid: false,
+      reason: "Authorization action type does not match the action",
+      recordId: row.id,
+    };
+  }
+
+  return { provided: true, valid: true, reason: "", recordId: row.id };
 }
 
 export function recordAgentAction(
@@ -307,7 +436,14 @@ export function recordAgentAction(
   input: AgentActionInput,
 ): AgentActionRecord {
   const requestId = requireText(input.requestId, "requestId");
+  const actionType = requireText(input.actionType, "actionType");
+  const subjectType = requireText(input.subjectType, "subjectType");
   const subjectId = requireText(input.subjectId, "subjectId");
+  const toolName = input.toolName?.trim() || undefined;
+  const requestedDataScopes = Array.isArray(input.requestedDataScopes)
+    ? input.requestedDataScopes.map((scope) => (typeof scope === "string" ? scope.trim() : ""))
+    : undefined;
+
   const agent = getAgent(db, input.agentId);
   if (!agent) {
     throw new AuthorizationError("Unknown agent");
@@ -325,45 +461,60 @@ export function recordAgentAction(
   }
 
   const policy = db
-    .prepare(`SELECT id, status FROM policy_versions WHERE id = ?`)
+    .prepare(`SELECT id, status, content_json, content_hash FROM policy_versions WHERE id = ?`)
     .get(policyVersionId) as PolicyVersionRow | undefined;
   if (!policy || policy.status !== "active") {
     throw new PolicyBlockedError("Policy version is not active");
   }
 
-  const allowedTools = parseJson<string[]>(agent.tool_allowlist_json, []);
-  const dataScope = parseJson<{ scopes?: string[] }>(agent.data_scope_json, {});
-  const toolAllowed = !input.toolName || allowedTools.includes(input.toolName);
-  const scopesAllowed =
-    !input.requestedDataScopes ||
-    input.requestedDataScopes.every((scope) => (dataScope.scopes ?? []).includes(scope));
-
-  const hasValidAuthorization = validAuthorizationForAction(
+  const classification = classifyAction({ actionType, toolName });
+  const authorization = resolveAuthorizationForAction(
     db,
     input.authorizationRequestId,
     input,
+    actionType,
+    subjectType,
+    subjectId,
   );
-  const authority = evaluateAuthority({
-    authorityClass: input.authorityClass,
-    actionType: input.actionType,
-    toolName: input.toolName,
-    hasValidAuthorization,
-  });
+  const policyContent = checkPolicyContent(policy.content_json, policy.content_hash);
+  const allowedTools = parseJson<string[]>(agent.tool_allowlist_json, []);
+  const dataScope = parseJson<{ scopes?: string[] }>(agent.data_scope_json, {});
 
-  let decision: AgentDecision;
-  let reason = authority.reason;
-  if (!toolAllowed) {
-    decision = "blocked";
-    reason = `Tool ${input.toolName ?? "unknown"} is not in the agent allowlist`;
-  } else if (!scopesAllowed) {
-    decision = "blocked";
-    reason = "Requested data scope exceeds the agent boundary";
-  } else if (authority.authorityClass === "D") {
-    decision = "escalated";
-  } else if (authority.allowed) {
-    decision = "allowed";
+  let decision: AgentDecision = "blocked";
+  let reason = "";
+
+  if (input.authorityClass !== classification.authorityClass) {
+    reason = `Caller-declared authority class ${String(input.authorityClass)} does not match server classification ${classification.authorityClass}`;
+  } else if (authorization.provided && !authorization.valid) {
+    reason = authorization.reason;
+  } else if (classification.authorityClass === "A") {
+    if (!toolName) {
+      reason = "toolName is required for a class A action";
+    } else if (!requestedDataScopes || requestedDataScopes.length === 0) {
+      reason = "requestedDataScopes is required for a class A action";
+    } else if (requestedDataScopes.some((scope) => !scope)) {
+      reason = "requestedDataScopes must contain non-empty strings";
+    } else if (!allowedTools.includes(toolName)) {
+      reason = `Tool ${toolName} is not in the agent allowlist`;
+    } else if (!requestedDataScopes.every((scope) => (dataScope.scopes ?? []).includes(scope))) {
+      reason = "Requested data scope exceeds the agent boundary";
+    } else if (!policyContent.ok) {
+      reason = policyContent.reason;
+    } else if (!policyContent.routineActions.includes(actionType)) {
+      reason = `Action ${actionType} is not permitted by the active policy`;
+    } else {
+      decision = "allowed";
+      reason = "Routine action inside the active policy";
+    }
   } else {
-    decision = "blocked";
+    const authority = evaluateAuthority({
+      authorityClass: classification.authorityClass,
+      actionType,
+      toolName,
+      hasValidAuthorization: authorization.valid,
+    });
+    decision = classification.authorityClass === "D" ? "escalated" : "blocked";
+    reason = authority.reason;
   }
 
   const id = newId("act");
@@ -380,20 +531,29 @@ export function recordAgentAction(
       id,
       input.taskId ?? null,
       input.agentId,
-      requireText(input.actionType, "actionType"),
-      input.authorityClass,
+      actionType,
+      classification.authorityClass,
       policyVersionId,
-      requireText(input.subjectType, "subjectType"),
+      subjectType,
       subjectId,
       input.subjectHash ?? null,
       decision,
       reason,
       requestId,
-      input.authorizationRequestId ?? null,
+      authorization.recordId,
       JSON.stringify({
         ...input.details,
-        toolName: input.toolName,
-        requestedDataScopes: input.requestedDataScopes,
+        callerAuthorityClass: input.authorityClass,
+        derivedAuthorityClass: classification.authorityClass,
+        classificationCategory: classification.category,
+        classificationRegistered: classification.registered,
+        toolName,
+        requestedDataScopes,
+        authorization: {
+          provided: authorization.provided,
+          valid: authorization.valid,
+          reason: authorization.reason,
+        },
       }),
     );
 
@@ -405,13 +565,20 @@ export function recordAgentAction(
     ).run(
       newId("aud"),
       input.agentId,
-      input.actionType,
-      input.subjectType,
+      actionType,
+      subjectType,
       subjectId,
       input.subjectHash ?? null,
       policyVersionId,
       requestId,
-      JSON.stringify({ decision, reason }),
+      JSON.stringify({
+        decision,
+        reason,
+        callerAuthorityClass: input.authorityClass,
+        derivedAuthorityClass: classification.authorityClass,
+        classificationCategory: classification.category,
+        classificationRegistered: classification.registered,
+      }),
     );
   });
 
@@ -419,8 +586,8 @@ export function recordAgentAction(
     id,
     agentId: input.agentId,
     policyVersionId,
-    actionType: input.actionType,
-    authorityClass: input.authorityClass,
+    actionType,
+    authorityClass: classification.authorityClass,
     decision,
     reason,
     requestId,

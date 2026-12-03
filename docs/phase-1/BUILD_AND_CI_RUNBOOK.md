@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-BUILD-01 |
-| Version | 1.0 |
-| Date | 2026-12-02 |
-| Status | Local Android verified; Linux CI defined but unexecuted |
+| Version | 1.2 |
+| Date | 2026-12-03 |
+| Status | Local Android and production-build smoke verified; Linux CI and Playwright ready but unexecuted |
 | Repository | `/data/data/com.termux/files/home/website-brand` |
 | Baseline commit | `f4d1c58` |
 | Related | ADR-009, ADR-034, `PHASE_1_IMPLEMENTATION_REPORT.md` |
@@ -17,7 +17,7 @@
 | Environment | Role | Status |
 |---|---|---|
 | Android 13 / ARM64 (Termux) | Local development, type-check, tests, webpack build, runtime smoke | Verified |
-| Linux x86_64, Node 24 | Authoritative CI: clean install, type-check, build, Playwright E2E, audit | Workflow defined; no run |
+| Linux x86_64, Node 24.22.3 | Authoritative CI: clean install, type-check, build, production Playwright E2E, audit | Workflow pinned and ready; no remote/run |
 | Production | Public hosting | Not selected, not in Phase 1 |
 
 Android is not a production host, CI runner, TLS terminator, email sender or backup target.
@@ -75,27 +75,39 @@ without reviewing them; record any approval.
 | `npm run format:check` | Verify formatting without writing |
 | `npm test` | Vitest unit/integration/migration/policy/audit/backup tests |
 | `npm run test:backup` | Synthetic repository backup and restore drill |
+| `npm run test:encrypted-backup` | AES-256-GCM encrypted bundle, tamper rejection and isolated restore drill |
 | `npm run db:migrate` | Apply migrations to `DATABASE_PATH` |
+| `npm run db:migrate:fresh` | Apply migrations twice to an isolated temporary database |
 | `npm run db:backup -- <file>` | Create a consistent SQLite copy with a SHA-256 checksum |
+| `npm run backup:keygen -- <key-file>` | Create a 32-byte mode-`0600` backup key outside the repository |
+| `npm run backup:encrypt -- <key-file> <dir>` | Create an encrypted source/database bundle outside the repository |
+| `npm run backup:decrypt -- <key-file> <bundle> <dir>` | Verify, decrypt and restore into an isolated directory |
 | `npm run build` | `next build --webpack` for `apps/web` |
 | `npm run dev` | Next.js dev server with webpack |
 | `npm start` | Start the production build |
 | `npm run audit:high` | Fail on high or critical dependency advisories |
-| `npm run test:e2e` | Playwright E2E; Linux only |
-| `npm run ci` | Local chain: type-check, lint, format, tests, backup test, build |
+| `npm run test:e2e` | Production-build Playwright E2E; Linux only |
+| `npm run ci` | Chain: type-check, lint, format, tests, backup tests, isolated migrations, build, audit |
+| `npm run ci:linux` | `npm run ci` plus an isolated `.data/ci.db` migration and production-build Playwright |
 
 ### 4.1 Verified local sequence
 
 ```bash
-npm run typecheck      # exit 0
-npm run lint           # exit 0
-npm run format:check   # all files match
-npm test               # 7 files, 32 tests passed
-npm run test:backup    # backup/restore test passed
-npm run db:migrate     # applied [1], currentVersion 1
+npm run ci             # exit 0 on 2026-12-03
+npm test               # 7 files, 47 tests passed
+npm run test:backup    # exit 0; excluded-path and restore assertions passed
+npm run test:encrypted-backup # exit 0; tamper rejection and isolated restore passed
+npm run db:migrate:fresh # applied [1,2], re-run no-op
 npm run build          # compiled, TypeScript passed, 3/3 static pages
 npm run audit:high     # found 0 vulnerabilities
 ```
+
+`db:migrate:fresh` refuses to touch `.data/foundation.db`; it creates and removes a temporary
+database. Use `db:migrate` only when intentionally upgrading a specific `DATABASE_PATH`.
+
+A production-build runtime smoke used an isolated temporary database, not the working database:
+`/` returned `200`, `/api/health` returned `{"status":"healthy","component":"web"}` and a 404 route
+returned `404` with the expected not-found page. This smoke is not Playwright acceptance evidence.
 
 ---
 
@@ -137,10 +149,10 @@ npm run db:migrate
 Successful output:
 
 ```json
-{"database":"/absolute/path/.data/foundation.db","applied":[1],"alreadyApplied":[],"currentVersion":1}
+{"database":"/absolute/path/.data/foundation.db","applied":[1,2],"alreadyApplied":[],"currentVersion":2}
 ```
 
-Re-running is a no-op and reports `alreadyApplied: [1]`.
+Re-running is a no-op and reports `alreadyApplied: [1,2]`.
 
 Rules:
 
@@ -204,32 +216,40 @@ Workflow: `.github/workflows/phase-1-ci.yml`.
 ### 8.1 Steps
 
 ```text
-checkout
-  → Node 24 + npm cache
+checkout pinned v4.2.2 SHA
+  → Node 24.22.3 + npm cache (pinned setup-node v4.4.0 SHA)
+  → pin npm 12.2.3
   → npm ci --no-audit --no-fund
-  → npm run typecheck
-  → npm run lint
-  → npm run format:check
-  → npm test
-  → npm run test:backup
-  → npm run db:migrate
-  → npm run build
+  → record node/npm/tsc versions
   → npx playwright install --with-deps chromium
-  → npm run test:e2e
-  → npm run audit:high
-  → upload Playwright report on failure
+  → npm run ci
+      → typecheck, lint, format, 47 tests, backup test, encrypted backup test,
+        isolated fresh migration, production build, audit
+  → npm run db:migrate        # CI-only .data/ci.db used by the web server
+  → npm run test:e2e          # Playwright Chromium against `next start`
+  → upload Playwright report/test-results on failure (pinned upload-artifact v4.6.2 SHA)
 ```
 
 CI environment:
 
 ```yaml
-NODE_ENV: test
+CI: "true"
 APP_URL: http://127.0.0.1:3000
 DATABASE_PATH: ${{ github.workspace }}/.data/ci.db
 ```
 
-Playwright starts the dev server through `apps/web/playwright.config.ts` and waits for
-`http://127.0.0.1:3000`. The database is migrated before E2E so `/api/health` can return `200`.
+Playwright starts `npm run start` through `apps/web/playwright.config.ts` and waits for
+`http://127.0.0.1:3000`. The production build is created by `npm run ci`; the CI database is
+migrated before E2E so `/api/health` can return `200`. The E2E web server is never the development
+server and `reuseExistingServer` is disabled, so a green run cannot attach to the wrong process.
+
+The workflow uses `ubuntu-24.04`, a 30-minute timeout, one concurrency group and
+`contents: read` only. Action references are pinned to commit SHAs with version comments. The
+workflow has no secrets.
+
+`npm run ci:linux` mirrors the CI sequence locally. It migrates `.data/ci.db`, not the working
+database, before running production-build E2E.
+
 
 ### 8.2 First-run checklist
 
@@ -243,17 +263,29 @@ Playwright starts the dev server through `apps/web/playwright.config.ts` and wai
 
 ### 8.3 Status
 
-**The workflow has not run.** There is no remote or CI provider configuration. Do not describe CI as
-green until a run URL exists.
+**The workflow has not run.** There is no remote, runner authorization or CI provider configuration.
+Do not describe CI as green until a run URL and exact SHA exist.
 
 ---
 
 ## 9. Playwright and E2E
 
-Defined smoke tests:
+The Chromium suite contains seven production-build checks:
 
-1. The foundation shell renders the heading `Website Brand System` and the placeholder text.
-2. `/api/health` returns `200` with `status: healthy` and `component: web`.
+1. The foundation shell returns `200`, renders the heading `Website Brand System` and the
+   placeholder text, and has the expected title.
+2. The document has `lang="en"`, a `main` landmark and exactly one level-1 heading.
+3. The shell remains readable at 375×667 and 1280×720 without horizontal overflow.
+4. An unknown route returns `404` with the expected not-found page.
+5. Browser back/forward navigation preserves the shell and not-found pages.
+6. `/api/health` returns `200` with `status: healthy` and `component: web`.
+7. `/api/health` exposes only `component`, `observedAt` and `status`; it does not expose database
+   paths, stack traces or configuration.
+
+The runner starts `npm run start` after `npm run build`, with `NODE_ENV=production`, an absolute
+`DATABASE_PATH` and `reuseExistingServer: false`. When `DATABASE_PATH` is unset, the config defaults
+to `.data/e2e.db`, not the working database. Tests use role/landmark selectors and deterministic
+route checks; there are no arbitrary sleeps.
 
 Android limitation:
 
@@ -264,9 +296,48 @@ Error: Unsupported platform: android
 Playwright cannot initialise on Android. Do not attempt to install Linux browsers on the device.
 Use the CDP/Puppeteer local path for manual browser checks; it is not a substitute for CI E2E.
 
+Status: production-build smoke verified locally with `curl`; the Playwright suite is
+**BLOCKED** until it runs on Linux CI.
+
 ---
 
-## 10. Dependency audit
+## 10. Encrypted backup
+
+Create the key outside the repository and never commit or paste it into a shell transcript:
+
+```bash
+npm run backup:keygen -- /secure/path/website-brand-backup.key
+chmod 600 /secure/path/website-brand-backup.key
+```
+
+Create an encrypted bundle containing the source archive and, when `DATABASE_PATH` is set, a
+consistent SQLite copy:
+
+```bash
+DATABASE_PATH=/absolute/path/.data/foundation.db \
+  npm run backup:encrypt -- /secure/path/website-brand-backup.key /secure/backups
+```
+
+Restore into a new, empty directory outside the repository:
+
+```bash
+npm run backup:decrypt -- \
+  /secure/path/website-brand-backup.key \
+  /secure/backups/website-brand-backup-<timestamp>.tar.gz.enc \
+  /secure/restore-drill
+```
+
+The restore command verifies the encrypted checksum, decrypts with AES-256-GCM authenticated
+encryption, verifies the source SHA-256, restores the repository archive and copies the database for
+integrity checking. It never writes to the working database. `npm run test:encrypted-backup`
+proves the round trip, excluded paths and tamper rejection locally.
+
+The encrypted artifact is still on-device until an owner-approved off-device destination and key
+custody are configured. The off-device requirement remains **BLOCKED**.
+
+---
+
+## 11. Dependency audit
 
 ```bash
 npm run audit:high
@@ -278,7 +349,7 @@ the diff, lockfile and backup. Record any accepted advisory with an expiry and o
 
 ---
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Symptom | Cause | Action |
 |---|---|---|
@@ -290,12 +361,14 @@ the diff, lockfile and backup. Record any accepted advisory with an expiry and o
 | `Migration checksum mismatch` | Applied migration file was edited | Restore the original file; add a new migration |
 | `audit_events is append-only` | Attempted update/delete | Correct the workflow; never bypass the trigger |
 | `Unsupported platform: android` from Playwright | Local E2E attempt | Run E2E in Linux CI only |
+| `key file permissions must not allow group or other access` | Backup key is readable by group/others | `chmod 600 <key-file>` and verify custody |
+| `authentication failed` on restore | Wrong key or modified encrypted file | Stop; locate the correct key or restore another verified copy |
 | Webpack cache warnings | Android/WASM snapshot limitation | Ignore; build exit code is authoritative |
 | `npm ci` fails after lockfile change | Lockfile out of sync | Run `npm install`, review the diff, commit the lockfile |
 
 ---
 
-## 12. Rollback
+## 13. Rollback
 
 | Change | Rollback |
 |---|---|
@@ -310,7 +383,7 @@ Never use `git clean -fdx` or broad deletion without a verified backup.
 
 ---
 
-## 13. Recording evidence
+## 14. Recording evidence
 
 For each accepted change record:
 

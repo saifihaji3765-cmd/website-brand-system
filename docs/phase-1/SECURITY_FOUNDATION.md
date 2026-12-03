@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-SEC-01 |
-| Version | 1.0 |
-| Date | 2026-12-02 |
-| Status | Implemented controls with documented gaps |
+| Version | 1.2 |
+| Date | 2026-12-03 |
+| Status | Implemented controls with documented gaps; Phase 1A hardening and encrypted local backup applied |
 | Authoritative policy | `../architecture/AUTONOMOUS_OPERATING_POLICY.md` |
 | Related ADRs | ADR-031, ADR-032, ADR-033, ADR-034 |
 | Scope | Policy, agent authority, audit, restricted authorization, redaction, incidents, health |
@@ -95,9 +95,26 @@ Registration fails if the policy version is missing or not active. An action fai
 not active, the policy is not active, the claimed policy is not the agent’s active version, the
 tool is outside the allowlist, or the data scope is exceeded.
 
+The authority class is derived on the server from the action type and tool name. The caller may
+only assert the derived class; a mismatch is blocked and audited. Financial, legal, destructive,
+forbidden and unregistered tool names are classified without trusting caller input. Unknown
+namespaces are unregistered and cannot execute.
+
+Class A execution additionally requires a non-empty `toolName` and a non-empty
+`requestedDataScopes` array. Omitting either value denies the action instead of bypassing the
+allowlist or data boundary. The active `policy_versions.content_json` must contain a valid
+`routineActions` array, and the requested action type must appear in it. A JSON or hash mismatch
+fails closed.
+
 Policy versions store a SHA-256 content hash, author and independent approver. An active version
 requires an approver distinct from the author. This prevents self-approved policy activation at the
-application layer. A partial unique index allows only one active version per policy.
+application layer. A partial unique index allows only one active version per policy, and database
+triggers reject direct `UPDATE` or `DELETE` of a policy version.
+
+A supplied authorization ID is resolved before insert. Unknown, expired, mismatched or unusable
+authorization records produce a blocked `agent_actions` row and correlated audit event. The
+authorization foreign-key column is null for unknown IDs, so denial is recorded rather than failing
+with a foreign-key error.
 
 ---
 
@@ -218,6 +235,9 @@ Controls:
 - Verification requires non-empty evidence.
 - Customer-safe summary and resolution summary are redacted before storage.
 - Direct SQL cannot set `resolved` without verification; the database check rejects it.
+- Once verified, resolved or closed, evidence fields and the verification status cannot be changed
+  by direct SQL. Resolved or closed incidents cannot be deleted.
+- Reopening a closed incident does not permit rewriting its previously verified evidence.
 - A failed verification returns the incident to `investigating`.
 - A high-risk or inconclusive fix remains open and escalates.
 
@@ -257,24 +277,33 @@ Codes: `VALIDATION_ERROR`, `CONFIGURATION_ERROR`, `NOT_FOUND`, `CONFLICT`, `AUTH
 |---|---|
 | Class A allowed with audit attribution | `policy-authorization.test.ts` |
 | Tool outside allowlist blocked | `policy-authorization.test.ts` |
+| Omitted tool name or data scope denied | `policy-authorization.test.ts` |
+| Server classification overrides caller class | `policy-authorization.test.ts` |
+| Active policy `routineActions` enforced | `policy-authorization.test.ts` |
+| Policy content hash and shape fail closed | `schema-integrity.test.ts` |
 | Prohibited payment tool blocked | `policy-authorization.test.ts`, registration test |
 | Data scope boundary blocked | `policy-authorization.test.ts` |
 | Class B/C blocked, class D escalated | `policy-authorization.test.ts` |
 | Independent policy approval required | `policy-authorization.test.ts` |
 | Agent cannot self-authorize | `policy-authorization.test.ts` |
 | Authorization single-use and binding checks | `policy-authorization.test.ts` |
+| Unknown, expired or mismatched authorization IDs denied and audited | `policy-authorization.test.ts` |
 | Changed amount invalidates authorization | `policy-authorization.test.ts` |
 | Audit and agent actions reject update/delete | `schema-integrity.test.ts`, `audit.test.ts` |
+| Policy versions reject direct update/delete | `schema-integrity.test.ts` |
 | Audit details redacted | `audit.test.ts`, `config-logging.test.ts` |
 | Incident cannot resolve without verification | `incidents-health.test.ts` |
 | Fix author cannot verify | `incidents-health.test.ts` |
 | Direct SQL resolution bypass rejected | `incidents-health.test.ts` |
+| Verified/closed incident evidence immutable | `incidents-health.test.ts` |
 | Customer-safe incident text redacted | `incidents-health.test.ts` |
 | Health events append-only | `incidents-health.test.ts` |
 | Config fail-fast and log redaction | `config-logging.test.ts` |
 | Database backup/restore and integrity | `backup.test.ts` |
+| Encrypted backup round trip and tamper rejection | `scripts/test-encrypted-backup.sh` |
 
-Command: `npm test` → 7 files, 32 tests passed on 2026-12-02.
+Command: `npm test` → 7 files, 47 tests passed on 2026-12-03. `npm run test:encrypted-backup` also
+passed on 2026-12-03, including a one-byte tamper rejection and isolated source/database restore.
 
 ---
 
@@ -284,7 +313,8 @@ Command: `npm test` → 7 files, 32 tests passed on 2026-12-02.
 |---|---|---|
 | No authentication or authorization on application endpoints | Only `/api/health` exists and exposes minimal status; future routes need auth | Phase 5 identity and RBAC |
 | No secret manager | Secrets would live in environment variables | Owner selects secret manager |
-| No encryption at rest | Local database file is plaintext | Production database and key management decision |
+| No encryption at rest for the live database | Local database file is plaintext; encrypted backup bundles do not protect the running database | Production database and key management decision |
+| No off-device backup or independent key custody | Encrypted bundles and keys remain on the same device | Owner destination, custody and restore-cadence decision |
 | No audit read access control | Any process with DB access can read audit | Production role separation |
 | No retention policy | Append-only data grows indefinitely | Owner retention decision |
 | No dual-control threshold | Financial authorization relies on single owner/guardian | Owner policy decision |

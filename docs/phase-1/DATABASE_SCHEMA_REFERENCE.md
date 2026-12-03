@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-DB-01 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | 2026-12-02 |
-| Status | Implemented and tested |
+| Status | Implemented and tested; Phase 1A integrity hardening applied |
 | Engine | SQLite via Node `node:sqlite` (`DatabaseSync`) |
-| Migration | `packages/foundation/src/db/migrations/0001_phase1_foundation.sql` |
+| Migrations | `0001_phase1_foundation.sql`, `0002_phase1a_security_integrity.sql` |
 | Runner | `packages/foundation/src/db/migrations.ts` |
 | Production target | Unresolved; SQLite is the development and Phase 1 store only |
 
@@ -42,7 +42,9 @@ and database-level access control are not part of Phase 1.
 - A failed migration leaves the previous version intact.
 - Rollback of an applied migration is a restore operation, not an automatic down migration.
 - SQLite permits forward foreign-key references; `agent_actions.authorization_request_id` is
-  validated by the migration and integrity tests.
+  validated by the application before insert and by the foreign-key constraint.
+- `0002_phase1a_security_integrity.sql` adds append-only policy-version triggers and incident
+  evidence-immutability triggers without editing the applied foundation migration.
 
 ### 2.1 `schema_migrations`
 
@@ -120,6 +122,10 @@ Additional constraints:
 - At most one active version per policy, enforced by partial unique index
   `ux_policy_versions_one_active`.
 - Index `ix_policy_versions_policy_status` on `(policy_id, status)`.
+- The application recomputes SHA-256 over `content_json` before registering an agent or allowing a
+  class A action. A mismatch fails closed.
+- `UPDATE` and `DELETE` are rejected by `trg_policy_versions_no_update` and
+  `trg_policy_versions_no_delete`. Policy content changes require a new row.
 
 ### 4.3 `agents`
 
@@ -348,6 +354,13 @@ Additional constraints:
 The application state machine is narrower than the column check: only allowed transitions are
 accepted, and resolution is rejected without verification.
 
+`0002_phase1a_security_integrity.sql` adds database-level immutability for verified/closed
+evidence. Once an incident is resolved, closed or verified as `pass`, direct SQL cannot change
+`resolution_evidence_json`, `resolution_summary`, `verified_by`, `verified_at`,
+`customer_safe_summary`, `fix_author`, `root_cause` or `verification_status`. Resolved or closed
+incidents cannot be deleted, and closed incidents can only transition to `reopened` with their
+timestamps unchanged.
+
 ### 4.9 `system_health_events`
 
 Append-only health observations.
@@ -403,9 +416,15 @@ Authority classes:
 |---|---|---|
 | `audit_events` | `trg_audit_events_no_update` | `trg_audit_events_no_delete` |
 | `agent_actions` | `trg_agent_actions_no_update` | `trg_agent_actions_no_delete` |
+| `policy_versions` | `trg_policy_versions_no_update` | `trg_policy_versions_no_delete` |
 | `system_health_events` | `trg_system_health_events_no_update` | `trg_system_health_events_no_delete` |
 
-Triggers use `RAISE(ABORT, '<table> is append-only')`. Application code does not bypass them.
+Append-only triggers use `RAISE(ABORT, '<table> is append-only')`. Incident immutability triggers
+use `RAISE(ABORT, 'verified or closed incident evidence is immutable')` and
+`RAISE(ABORT, 'resolved or closed incidents cannot be deleted')`. Application code does not bypass
+them.
+
+Verified by direct-SQL tests in `schema-integrity.test.ts` and `incidents-health.test.ts`.
 
 ---
 

@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | Document ID | AUDIT-01 |
-| Version | 1.3 — Phase 1 implementation evidence |
-| Date | 2026-12-02 |
+| Version | 1.5 — Phase 1 execution evidence |
+| Date | 2026-12-03 |
 | Scope | Business, product, engineering, security and operations capabilities |
-| Basis | Direct runtime probes on 2026-12-02 + Phase 1A toolchain/browser evidence + architecture design in `docs/architecture/` |
+| Basis | Direct runtime probes on 2026-12-02/03 + Phase 1A remediation + production-build, encrypted-backup and browser evidence + architecture design in `docs/architecture/` |
 | Total capabilities | 101 |
 | Verified today | 7 |
-| Status change in this revision | FND-03/06/08/09, SEC-05/06, DEP-02/05 raised to PARTIAL on exercised Phase 1 evidence; no capability is claimed production-ready. |
+| Status change in this revision | Phase 1 execution adds a pinned Linux workflow, production-build Playwright configuration, expanded E2E suite and encrypted local backup/restore evidence. Existing PARTIAL capabilities keep their status until Linux CI, off-device storage and independent review exist. No capability is claimed production-ready. |
 
 > **Reading rule:** a capability is **VERIFIED** only when it was exercised in this environment and
 > the evidence is recorded. A package in `package.json`, a manifest entry, or a design document is
@@ -25,32 +25,31 @@
 | **PARTIAL** | Some components verified; end-to-end capability absent | Verified component + explicit gap |
 | **MISSING** | Absent; no hard external blocker, but not built | No implementation |
 | **BLOCKED** | Hard constraint (platform, provider, credential, legal) prevents progress | Reproduced failure or absent dependency |
-| **PLANNED** | Designed and scheduled, no working implementation | Design reference only |
 
 Priority: **P0** blocks Phase 1 or launch-critical/security foundation; **P1** required for a
 complete service; **P2** important after launch; **P3** later/optional.
 
 ## 2. Summary
 
-| Domain | Count | VERIFIED | PARTIAL | PLANNED | MISSING | BLOCKED |
-|---|---:|---:|---:|---:|---:|---:|
-| FND — Platform foundation | 9 | 2 | 4 | 2 | 1 | 0 |
-| IAM — Identity and access | 6 | 0 | 0 | 2 | 4 | 0 |
-| WEB — Public site and brand experience | 9 | 0 | 0 | 0 | 9 | 0 |
-| SVC — Service catalog and selection | 4 | 0 | 0 | 4 | 0 | 0 |
-| INT — Intake and files | 7 | 0 | 0 | 3 | 4 | 0 |
-| X3D — 3D experience | 6 | 0 | 0 | 4 | 2 | 0 |
-| CMS — Content and CMS | 4 | 0 | 0 | 2 | 2 | 0 |
-| PORT — Customer portal | 6 | 0 | 0 | 2 | 4 | 0 |
-| CRM — CRM and sales | 7 | 0 | 0 | 5 | 1 | 1 |
-| RSC — Research and audits | 8 | 4 | 0 | 4 | 0 | 0 |
-| AGT — Agent operating system | 5 | 0 | 0 | 5 | 0 | 0 |
-| SUP — AI assistant and support | 6 | 0 | 1 | 2 | 1 | 2 |
-| QA — Quality and delivery | 6 | 1 | 3 | 1 | 1 | 0 |
-| SEC — Security and compliance | 7 | 0 | 2 | 3 | 2 | 0 |
-| DEP — Deployment and hosting | 6 | 0 | 2 | 2 | 2 | 0 |
-| MON — Monitoring and reporting | 5 | 0 | 0 | 1 | 4 | 0 |
-| **Total** | **101** | **7** | **12** | **42** | **37** | **3** |
+| Domain | Count | VERIFIED | PARTIAL | MISSING | BLOCKED |
+|---|---:|---:|---:|---:|---:|
+| FND — Platform foundation | 9 | 2 | 4 | 3 | 0 |
+| IAM — Identity and access | 6 | 0 | 0 | 6 | 0 |
+| WEB — Public site and brand experience | 9 | 0 | 0 | 9 | 0 |
+| SVC — Service catalog and selection | 4 | 0 | 0 | 4 | 0 |
+| INT — Intake and files | 7 | 0 | 0 | 7 | 0 |
+| X3D — 3D experience | 6 | 0 | 0 | 6 | 0 |
+| CMS — Content and CMS | 4 | 0 | 0 | 4 | 0 |
+| PORT — Customer portal | 6 | 0 | 0 | 6 | 0 |
+| CRM — CRM and sales | 7 | 0 | 0 | 6 | 1 |
+| RSC — Research and audits | 8 | 4 | 0 | 4 | 0 |
+| AGT — Agent operating system | 5 | 0 | 0 | 5 | 0 |
+| SUP — AI assistant and support | 6 | 0 | 1 | 3 | 2 |
+| QA — Quality and delivery | 6 | 1 | 3 | 2 | 0 |
+| SEC — Security and compliance | 7 | 0 | 2 | 5 | 0 |
+| DEP — Deployment and hosting | 6 | 0 | 2 | 4 | 0 |
+| MON — Monitoring and reporting | 5 | 0 | 0 | 5 | 0 |
+| **Total** | **101** | **7** | **12** | **79** | **3** |
 
 ## 3. Critical-path view
 
@@ -83,9 +82,9 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | FND-01 | Local Node.js runtime | Server-side JS runtime for dev, tools and workers | Node 24 with ESM, fetch, crypto, `node:sqlite` | — | — | Node 24.22.3 | No secrets in code | Version and smoke script run | **VERIFIED** | P0 | 0 | `node --version` → v24.22.3 on 2026-12-02 |
 | FND-02 | Relational store + FTS5 | SQLite with FTS5 for dev data and KB retrieval | Create tables, WAL mode, FTS index/query, FK on | FND-01 | — | `node:sqlite` | DB outside web root; synthetic dev data | FTS5 table created and queried | **VERIFIED** | P0 | 0 | In-memory probe returned 1 FTS row; disk durability untested |
-| FND-03 | Schema and migrations | Versioned, checksummed schema for all domains | Ordered migrations; rollback where possible; no drift | FND-02, `DATABASE_AND_STORAGE.md` | — | `node:sqlite` runner | Migration creds separate from runtime | Fresh DB migrates to head; re-run no-op | **PARTIAL** | P0 | 1 | Phase 1 migration applied, re-run no-op, checksum mismatch and failed-migration rollback tested (3 tests); nine foundation tables only, not all domains |
-| FND-04 | PostgreSQL portability | Production relational target | Portable SQL, UUIDs, JSONB mapping, FTS abstraction | FND-03 | — | Postgres (TBD) | Encrypted; least-privilege roles | Schema migrates; parity tests pass | PLANNED | P1 | 8 | Provider not selected |
-| FND-05 | Durable job queue | Background jobs for email, AI, research, reports | Claim/lock, retries, backoff, dead letter, idempotency | FND-03 | A01 | DB queue | Job payloads redacted; scoped | Survives restart; no duplicate side effects | PLANNED | P0 | 1 | Phase 1 adds a `tasks` table with idempotency/retry bounds; no worker, claim loop or scheduler |
+| FND-03 | Schema and migrations | Versioned, checksummed schema for all domains | Ordered migrations; rollback where possible; no drift | FND-02, `DATABASE_AND_STORAGE.md` | — | `node:sqlite` runner | Migration creds separate from runtime | Fresh DB migrates to head; re-run no-op | **PARTIAL** | P0 | 1 | Phase 1A verified fresh migrations `[1,2]`, idempotent re-run and isolated v1→v2 upgrade; checksum mismatch and failed-migration rollback tested; nine foundation tables only, not all domains |
+| FND-04 | PostgreSQL portability | Production relational target | Portable SQL, UUIDs, JSONB mapping, FTS abstraction | FND-03 | — | Postgres (TBD) | Encrypted; least-privilege roles | Schema migrates; parity tests pass | MISSING | P1 | 8 | Provider not selected |
+| FND-05 | Durable job queue | Background jobs for email, AI, research, reports | Claim/lock, retries, backoff, dead letter, idempotency | FND-03 | A01 | DB queue | Job payloads redacted; scoped | Survives restart; no duplicate side effects | MISSING | P0 | 1 | Phase 1 adds a `tasks` table with idempotency/retry bounds; no worker, claim loop or scheduler |
 | FND-06 | Structured logging | Correlated, redacted application logs | JSON logs, request IDs, levels, redaction | FND-01 | — | Log store (TBD) | No secrets/PII; retention set | Line contains request ID, no token | **PARTIAL** | P0 | 1 | JSON logger, request-ID child logger and recursive redaction tested; no log store, shipping or retention |
 | FND-07 | Storage adapter | Local files now, object storage later | Put/get/delete, signed access, checksum, quota | FND-01 | — | Local FS / S3 (TBD) | Private bucket; no public listing | Round-trip with SHA-256 and scoped URL | MISSING | P0 | 1 | Raw filesystem only |
 | FND-08 | Typed configuration | Validate environment per deployment | Fail fast on missing/invalid config; dev/prod separation | FND-01 | — | Env parser | Secrets only from env/secret store | Refuses to start with missing config | **PARTIAL** | P0 | 1 | Typed fail-fast parser and tests pass; no secret manager or deployment matrix |
@@ -98,9 +97,9 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 | IAM-01 | Customer authentication | Register/login for portal and saved drafts | Email+password or magic link; rate limits; no enumeration | Email provider, FND-03 | A14 | Auth library (TBD) | scrypt/Argon2; HttpOnly cookies; lockout | Login/logout/lockout/enumeration tests pass | MISSING | P0 | 5 | None |
 | IAM-02 | Email verification and reset | Prove email ownership; recover account | Single-use hashed tokens; expiry; resend limits | IAM-01, email | A14 | Email provider | Token hashes only; never logged | Expired/reused token rejected | MISSING | P0 | 5 | Email provider absent |
 | IAM-03 | Session lifecycle | Authenticated session management | Rotate on login, idle/absolute timeout, revoke all | IAM-01 | A14 | Session store | HttpOnly/Secure/SameSite; server-side revoke | Stolen cookie invalid after logout-all | MISSING | P0 | 5 | None |
-| IAM-04 | Roles and permissions | Owner/admin/staff/reviewer/support/customer/billing | Server-side checks per object and action | IAM-01, FND-03 | A14 | RBAC tables | Least privilege; deny by default | Role matrix tests pass on endpoints | PLANNED | P0 | 5 | Design only |
+| IAM-04 | Roles and permissions | Owner/admin/staff/reviewer/support/customer/billing | Server-side checks per object and action | IAM-01, FND-03 | A14 | RBAC tables | Least privilege; deny by default | Role matrix tests pass on endpoints | MISSING | P0 | 5 | Design only |
 | IAM-05 | Staff MFA | Stronger staff authentication | TOTP/WebAuthn; recovery codes | IAM-01 | A14 | Authenticator | Secrets encrypted; replay prevention | Staff without MFA cannot reach ops | MISSING | P1 | 5 | None |
-| IAM-06 | Customer data isolation | Prevent cross-customer access | Repository-enforced customer/project scope | IAM-04, FND-03 | A14 | Scoped repositories | Two-customer tests; scoped signed URLs | Cross-access returns 404/403 and logs | PLANNED | P0 | 5 | Design only |
+| IAM-06 | Customer data isolation | Prevent cross-customer access | Repository-enforced customer/project scope | IAM-04, FND-03 | A14 | Scoped repositories | Two-customer tests; scoped signed URLs | Cross-access returns 404/403 and logs | MISSING | P0 | 5 | Design only |
 
 ## 6. WEB — Public site and brand experience (9)
 
@@ -120,42 +119,42 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| SVC-01 | Locked five-level catalog | Canonical service definitions and order | Exactly five levels; immutable names; scope/exclusions | Owner decision | — | DB seed | No fabricated capability claims | Seeded codes/names match locked list | PLANNED | P0 | 1 | Documented in `SERVICE_CATALOG.md`; not in data |
-| SVC-02 | Comparison data model | Structured feature comparison | Consistent rows across all five levels | SVC-01, FND-03 | — | DB | Public data only | All levels render with no missing cells | PLANNED | P1 | 1 | Design only |
-| SVC-03 | Recommendation rules | Fit-based level suggestion | Reasons, caveats, cheaper alternative; low confidence → discovery | SVC-02 | A14 | Rules engine | No discriminatory proxies | Unit tests cover all branches | PLANNED | P1 | 2 | Design only |
-| SVC-04 | Pricing policy and quote calculation | Policy without invented prices; calculate from approved rate card | Owner-approved rate card; exact minor units; no binding auto-quote | SVC-01, owner rate card | A08 | Pricing module | Rate card access restricted | Quote reproduces rate card; missing card blocks | PLANNED | P0 | 6 | Policy documented; no prices or calculator |
+| SVC-01 | Locked five-level catalog | Canonical service definitions and order | Exactly five levels; immutable names; scope/exclusions | Owner decision | — | DB seed | No fabricated capability claims | Seeded codes/names match locked list | MISSING | P0 | 1 | Documented in `SERVICE_CATALOG.md`; not in data |
+| SVC-02 | Comparison data model | Structured feature comparison | Consistent rows across all five levels | SVC-01, FND-03 | — | DB | Public data only | All levels render with no missing cells | MISSING | P1 | 1 | Design only |
+| SVC-03 | Recommendation rules | Fit-based level suggestion | Reasons, caveats, cheaper alternative; low confidence → discovery | SVC-02 | A14 | Rules engine | No discriminatory proxies | Unit tests cover all branches | MISSING | P1 | 2 | Design only |
+| SVC-04 | Pricing policy and quote calculation | Policy without invented prices; calculate from approved rate card | Owner-approved rate card; exact minor units; no binding auto-quote | SVC-01, owner rate card | A08 | Pricing module | Rate card access restricted | Quote reproduces rate card; missing card blocks | MISSING | P0 | 6 | Policy documented; no prices or calculator |
 
 ## 8. INT — Intake and files (7)
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | INT-01 | Multi-step intake | Capture requirements without an account | Progress, validation, no answer loss, idempotent submit | IAM-01 (resume), FND-03 | A14/A10 | Next.js/API | Consent; minimum data | All five level paths completable | MISSING | P0 | 4 | None |
-| INT-02 | Dynamic form engine | Data-driven conditional questions | Versioned schema; conditions client and server | FND-03, INT-01 | A14 | Form renderer | No client HTML injection | Hidden fields excluded server-side | PLANNED | P0 | 4 | Design only |
-| INT-03 | Submission validation and snapshots | Immutable record of what was submitted | Schema validation; rendered snapshot; `form_version` | INT-02 | A14 | Validation lib | PII classified; access scoped | Tampered/hidden fields rejected | PLANNED | P0 | 4 | Design only |
+| INT-02 | Dynamic form engine | Data-driven conditional questions | Versioned schema; conditions client and server | FND-03, INT-01 | A14 | Form renderer | No client HTML injection | Hidden fields excluded server-side | MISSING | P0 | 4 | Design only |
+| INT-03 | Submission validation and snapshots | Immutable record of what was submitted | Schema validation; rendered snapshot; `form_version` | INT-02 | A14 | Validation lib | PII classified; access scoped | Tampered/hidden fields rejected | MISSING | P0 | 4 | Design only |
 | INT-04 | Draft save and resume | Do not lose work across sessions | Autosave; single-use resume token (account resume in Phase 5) | INT-01, resume token | A14 | DB | Token single-use; no enumeration | Draft restores exactly; expiry handled | MISSING | P1 | 4 | None |
 | INT-05 | File upload | Accept references and assets | Progress, retry, remove, limits, private storage | FND-07 | A14/A13 | Upload API | Not public; no inline serving | Owner-only storage and download | MISSING | P0 | 4 | None |
-| INT-06 | Upload validation and quarantine | Treat uploads as hostile | Magic bytes, decode/re-encode, random names, quarantine | INT-05 | A14 | file-type lib | No execution; EXIF stripped | Malicious samples rejected and logged | PLANNED | P0 | 4 | Design only |
+| INT-06 | Upload validation and quarantine | Treat uploads as hostile | Magic bytes, decode/re-encode, random names, quarantine | INT-05 | A14 | file-type lib | No execution; EXIF stripped | Malicious samples rejected and logged | MISSING | P0 | 4 | Design only |
 | INT-07 | Malware scanning | Detect malicious files before release | Scan in quarantine; block on detection | INT-06, vendor | A18 | Scanner (TBD) | Scanner credentials isolated | Test sample detected; FP path defined | MISSING | P1 | 4 | No scanner; manual review stopgap |
 
 ## 9. X3D — 3D experience (6)
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| X3D-01 | Capability detection | Decide whether to offer 3D | WebGL, memory/connection hints, reduced motion, DPR | WEB-01 | A15 | Browser APIs | No fingerprinting beyond need | Unsupported device sees fallback, not error | PLANNED | P0 | 3 | WebGL2 probe verified; app logic absent |
+| X3D-01 | Capability detection | Decide whether to offer 3D | WebGL, memory/connection hints, reduced motion, DPR | WEB-01 | A15 | Browser APIs | No fingerprinting beyond need | Unsupported device sees fallback, not error | MISSING | P0 | 3 | WebGL2 probe verified; app logic absent |
 | X3D-02 | Scene runtime | Render approved 3D scenes | R3F/Three, lazy chunk, pause off-screen, exit control | X3D-01, WEB-01 | A15 | Three/R3F/Drei | Asset licences recorded | Scene loads after content; exit visible | MISSING | P1 | 3 | Packages installed; no scene |
 | X3D-03 | Asset optimisation pipeline | Keep 3D payload within budget | Draco/meshopt, KTX2, texture sizing, LOD | X3D-02 | A15 | gltf-transform etc. (missing) | Provenance/licence per asset | Reference scene meets size/time budget | MISSING | P1 | 3 | No tooling verified |
-| X3D-04 | Quality and performance governor | Adapt to device capability | DPR cap, tiering, low-power mode, frame budget | X3D-02 | A15 | Perf APIs | No covert profiling | Degrades gracefully under load | PLANNED | P1 | 3 | Design only |
-| X3D-05 | Non-WebGL fallback | Equivalent experience without WebGL | Poster/video/2D narrative, same info and CTA | WEB-01, X3D-01 | A15/A11 | Static assets | Captions and licences | Fallback passes content parity check | PLANNED | P0 | 3 | Design only |
-| X3D-06 | 3D accessibility and reduced motion | Usable by keyboard, screen reader, motion-sensitive users | Focus management, text alternative, no forced motion, sound off | X3D-02 | A15/A17 | A11y APIs | Preferences not over-collected | Keyboard-only and reduced-motion pass | PLANNED | P0 | 3 | Design only |
+| X3D-04 | Quality and performance governor | Adapt to device capability | DPR cap, tiering, low-power mode, frame budget | X3D-02 | A15 | Perf APIs | No covert profiling | Degrades gracefully under load | MISSING | P1 | 3 | Design only |
+| X3D-05 | Non-WebGL fallback | Equivalent experience without WebGL | Poster/video/2D narrative, same info and CTA | WEB-01, X3D-01 | A15/A11 | Static assets | Captions and licences | Fallback passes content parity check | MISSING | P0 | 3 | Design only |
+| X3D-06 | 3D accessibility and reduced motion | Usable by keyboard, screen reader, motion-sensitive users | Focus management, text alternative, no forced motion, sound off | X3D-02 | A15/A17 | A11y APIs | Preferences not over-collected | Keyboard-only and reduced-motion pass | MISSING | P0 | 3 | Design only |
 
 ## 10. CMS — Content and CMS (4)
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CMS-01 | Content model | Structured marketing content | Typed pages, services, case studies, FAQ, legal | SVC-01 | A10 | Schema | Draft/published separation | Content renders without hard-coded copy | PLANNED | P1 | 2 | Design only |
+| CMS-01 | Content model | Structured marketing content | Typed pages, services, case studies, FAQ, legal | SVC-01 | A10 | Schema | Draft/published separation | Content renders without hard-coded copy | MISSING | P1 | 2 | Design only |
 | CMS-02 | Editorial workflow | Non-developer content updates | Draft→review→publish; roles; preview | CMS-01, IAM-04 | A11 | CMS (TBD) | No unpublished leakage | Editor publishes without code; audited | MISSING | P1 | 2 | Provider unresolved |
 | CMS-03 | Media library | Reusable optimised assets | Upload, crop, alt text, licence metadata | CMS-01, FND-07 | A11 | Image pipeline | Licence recorded; no unlicensed assets | Derivative sizes; alt required | MISSING | P2 | 2 | None |
-| CMS-04 | Content versioning and approval | Reversible, attributable changes | Immutable versions; rollback; approval | CMS-02 | — | DB | Approval bound to version | Published version restorable | PLANNED | P1 | 2 | Design only |
+| CMS-04 | Content versioning and approval | Reversible, attributable changes | Immutable versions; rollback; approval | CMS-02 | — | DB | Approval bound to version | Published version restorable | MISSING | P1 | 2 | Design only |
 
 ## 11. PORT — Customer portal (6)
 
@@ -164,20 +163,20 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 | PORT-01 | Dashboard and status | Customer sees progress and next action | Own projects only; simplified stages; last update | IAM-06, CRM-01 | A14/A13 | Next.js | Scoped queries; no internal notes | A cannot see B; status matches events | MISSING | P1 | 5 | None |
 | PORT-02 | File exchange | Share and receive project files | Versions, permissions, download audit | PORT-01, FND-07 | A14 | Storage adapter | Signed URLs; attachment serving | Unauthorised download denied/logged | MISSING | P1 | 5 | None |
 | PORT-03 | Project messaging | Keep decisions in one record | Threads, attachments, internal/customer split | PORT-01 | A14 | Messaging module | Internal notes never exposed | Customer cannot read internal messages | MISSING | P1 | 5 | None |
-| PORT-04 | Revisions and approvals | Controlled change and sign-off | Version context, reason, immutable decision | PORT-01, SEC-06 | A14 | Approvals module | Actor/timestamp/hash recorded | Approval bound to version; edit invalidates | PLANNED | P0 | 5 | Design only |
+| PORT-04 | Revisions and approvals | Controlled change and sign-off | Version context, reason, immutable decision | PORT-01, SEC-06 | A14 | Approvals module | Actor/timestamp/hash recorded | Approval bound to version; edit invalidates | MISSING | P0 | 5 | Design only |
 | PORT-05 | Invoice status | Visibility without card handling | Status and download only | PORT-01, CRM-07 | A14 | Billing adapter | No card data stored | Customer sees own invoices only | MISSING | P2 | 5 | Provider absent |
-| PORT-06 | Feedback and consent | Learn honestly; publish only with consent | Survey, issue link, explicit testimonial consent | PORT-01 | A19 | Forms | Consent versioned; withdrawal honoured | No testimonial without recorded consent | PLANNED | P2 | 5 | Design only |
+| PORT-06 | Feedback and consent | Learn honestly; publish only with consent | Survey, issue link, explicit testimonial consent | PORT-01 | A19 | Forms | Consent versioned; withdrawal honoured | No testimonial without recorded consent | MISSING | P2 | 5 | Design only |
 
 ## 12. CRM — CRM and sales (7)
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CRM-01 | Lead, business, contact records | One source of truth for prospects | Source, consent, score, owner, next action | FND-03 | A06 | CRM module | Business data only; PII minimised | Record requires source and lawful-basis note | PLANNED | P0 | 6 | Design only |
-| CRM-02 | Pipeline and stage history | Track movement and reasons | Transitions with actor/reason/time | CRM-01 | A06 | CRM module | Audit history immutable | Invalid transitions rejected | PLANNED | P1 | 6 | Design only |
-| CRM-03 | Qualification scoring | Prioritise genuine fit | Weighted score, explanation, confidence, disqualifiers | CRM-01, RSC-05 | A06 | Scoring module | No protected-trait proxies | Explainable; human override logged | PLANNED | P1 | 6 | Design only |
-| CRM-04 | Outreach composition | Personalised, evidence-backed messages | Cite evidence; no fake familiarity; template + variant; policy version recorded | CRM-03 | A07 | Templates / AI (blocked) | Policy-compliant; no unsupported claim | Every claim links to evidence | PLANNED | P1 | 6 | AI blocked; template path unbuilt |
+| CRM-01 | Lead, business, contact records | One source of truth for prospects | Source, consent, score, owner, next action | FND-03 | A06 | CRM module | Business data only; PII minimised | Record requires source and lawful-basis note | MISSING | P0 | 6 | Design only |
+| CRM-02 | Pipeline and stage history | Track movement and reasons | Transitions with actor/reason/time | CRM-01 | A06 | CRM module | Audit history immutable | Invalid transitions rejected | MISSING | P1 | 6 | Design only |
+| CRM-03 | Qualification scoring | Prioritise genuine fit | Weighted score, explanation, confidence, disqualifiers | CRM-01, RSC-05 | A06 | Scoring module | No protected-trait proxies | Explainable; human override logged | MISSING | P1 | 6 | Design only |
+| CRM-04 | Outreach composition | Personalised, evidence-backed messages | Cite evidence; no fake familiarity; template + variant; policy version recorded | CRM-03 | A07 | Templates / AI (blocked) | Policy-compliant; no unsupported claim | Every claim links to evidence | MISSING | P1 | 6 | AI blocked; template path unbuilt |
 | CRM-05 | Policy-bounded sending and suppression | Send inside communication policy with lawful basis | Consent/suppression/frequency/template checks, unsubscribe, idempotency | CRM-04, email, SEC-06 | A07 | Email provider | SPF/DKIM/DMARC; no tracking without consent | Policy check passes; opt-out immediate | **BLOCKED** | P0 | 6 | No email provider/domain |
-| CRM-06 | Proposal and quote workflow | Turn verified brief into a proposal | Scope, exclusions, assumptions, rate-card price, version, independent verification | CRM-01, SVC-04, brief | A08 | Proposals module | Standard pricing only; immutable sent version | Price matches rate card; edits versioned; exceptions escalate | PLANNED | P1 | 6 | Design only |
+| CRM-06 | Proposal and quote workflow | Turn verified brief into a proposal | Scope, exclusions, assumptions, rate-card price, version, independent verification | CRM-01, SVC-04, brief | A08 | Proposals module | Standard pricing only; immutable sent version | Price matches rate card; edits versioned; exceptions escalate | MISSING | P1 | 6 | Design only |
 | CRM-07 | Contracts and invoices | Record commitments and payment state | Versioned contract, invoice status, manual reconciliation | CRM-06, e-sign/payment | A08 | Providers (TBD) | No card data; documents access-controlled | State audit trail complete | MISSING | P1 | 6 | No providers |
 
 ## 13. RSC — Research and audits (8)
@@ -188,20 +187,20 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 | RSC-02 | Headless page rendering | Render JS-dependent pages for audit | Headless Chromium, temp profile, timeouts | FND-01 | A05 | chromium-browser | No logged-in profile; no local file access | Rendered DOM returned for test page | **VERIFIED** | P0 | 0 | `--headless=new --dump-dom` succeeded |
 | RSC-03 | CDP automation and screenshots | Drive pages and capture evidence | Connect via CDP; viewport, screenshot, console, headers | RSC-02 | A05 | puppeteer-core | Isolated context; downloads blocked | DOM read and screenshot captured | **VERIFIED** | P1 | 0 | puppeteer-core connected on port 9333 and read DOM |
 | RSC-04 | Lighthouse auditing | Measured performance/SEO/a11y | Launch Chromium manually; `--port`; save JSON | RSC-02 | A05/A16 | Lighthouse 13.6 | Test URLs only; no PII in reports | Audit JSON reproducible | **VERIFIED** | P1 | 0 | Local probe perf 0.85 / a11y 1.0 via manual Chromium `--port`; auto-launch fails |
-| RSC-05 | Audit rubric and findings | Comparable, evidence-backed audits | Versioned rubric, severity anchors, evidence bundle | RSC-01..04 | A05 | Rubric + DB | Evidence private; retention set | Re-run agreement ≥85% on sample | PLANNED | P1 | 8 | Rubric documented; no engine |
-| RSC-06 | Evidence store | Traceable sources and snapshots | URL, date, hash, excerpt, confidence, licence | FND-03/07 | A02..A05 | DB/storage | Private; retention; no personal data at scale | Every finding resolves to evidence | PLANNED | P1 | 1 | Design only |
-| RSC-07 | Local business discovery and dedupe | Find candidate businesses lawfully | Permitted sources; normalise; dedupe; provenance | RSC-06 | A03 | Crawler/APIs | Public business data only | Duplicate rate <5%; source on every record | PLANNED | P2 | 8 | Design only |
-| RSC-08 | Competitor intelligence | Understand positioning/UX/tech | Named competitors; dated snapshots; no copying | RSC-03/06 | A04 | CDP/Lighthouse | No asset reuse; legal review for claims | Snapshot diff and implications recorded | PLANNED | P2 | 8 | Design only |
+| RSC-05 | Audit rubric and findings | Comparable, evidence-backed audits | Versioned rubric, severity anchors, evidence bundle | RSC-01..04 | A05 | Rubric + DB | Evidence private; retention set | Re-run agreement ≥85% on sample | MISSING | P1 | 8 | Rubric documented; no engine |
+| RSC-06 | Evidence store | Traceable sources and snapshots | URL, date, hash, excerpt, confidence, licence | FND-03/07 | A02..A05 | DB/storage | Private; retention; no personal data at scale | Every finding resolves to evidence | MISSING | P1 | 1 | Design only |
+| RSC-07 | Local business discovery and dedupe | Find candidate businesses lawfully | Permitted sources; normalise; dedupe; provenance | RSC-06 | A03 | Crawler/APIs | Public business data only | Duplicate rate <5%; source on every record | MISSING | P2 | 8 | Design only |
+| RSC-08 | Competitor intelligence | Understand positioning/UX/tech | Named competitors; dated snapshots; no copying | RSC-03/06 | A04 | CDP/Lighthouse | No asset reuse; legal review for claims | Snapshot diff and implications recorded | MISSING | P2 | 8 | Design only |
 
 ## 14. AGT — Agent operating system (5)
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AGT-01 | Agent registry and versioning | Distinct agents with versioned prompts/policies | Registry, prompt version, model class, eval status | FND-03 | A01 | Registry module | Prompt access restricted | Agent cannot run unapproved version | PLANNED | P1 | 7 | Design only |
-| AGT-02 | Orchestration and handoffs | Dependency-aware task routing | Task graph, contracts, fail-closed handoffs | AGT-01, FND-05 | A01 | Orchestrator | No self-approval; scoped context | Missing input stops task; handoff recorded | PLANNED | P1 | 7 | Design only |
-| AGT-03 | Policy gateway | Enforce permissions and authority class outside the model | Allowlist, scope, authority class, budget, policy version, audit per call | AGT-01, SEC-05 | A01 | Gateway | Deny by default; secrets never in context; payment/legal tools absent | Blocked/out-of-policy call cannot execute | PLANNED | P0 | 1 | Design only |
-| AGT-04 | Budgets, timeouts, retries | Bound cost and runtime | Per-run/day/month caps; timeout; backoff; kill switch | AGT-03, MON-03 | A01 | Budget module | Spend auditable | Run stops at cap; alert fires | PLANNED | P1 | 7 | Design only |
-| AGT-05 | Evaluation harness | Prove quality before autonomy | Golden sets, rubrics, regression, red-team | AGT-01 | A17 | Eval runner | Test data synthetic/approved | Promotion requires recorded pass | PLANNED | P1 | 7 | Design only |
+| AGT-01 | Agent registry and versioning | Distinct agents with versioned prompts/policies | Registry, prompt version, model class, eval status | FND-03 | A01 | Registry module | Prompt access restricted | Agent cannot run unapproved version | MISSING | P1 | 7 | Design only |
+| AGT-02 | Orchestration and handoffs | Dependency-aware task routing | Task graph, contracts, fail-closed handoffs | AGT-01, FND-05 | A01 | Orchestrator | No self-approval; scoped context | Missing input stops task; handoff recorded | MISSING | P1 | 7 | Design only |
+| AGT-03 | Policy gateway | Enforce permissions and authority class outside the model | Allowlist, scope, authority class, budget, policy version, audit per call | AGT-01, SEC-05 | A01 | Gateway | Deny by default; secrets never in context; payment/legal tools absent | Blocked/out-of-policy call cannot execute | MISSING | P0 | 1 | Design only |
+| AGT-04 | Budgets, timeouts, retries | Bound cost and runtime | Per-run/day/month caps; timeout; backoff; kill switch | AGT-03, MON-03 | A01 | Budget module | Spend auditable | Run stops at cap; alert fires | MISSING | P1 | 7 | Design only |
+| AGT-05 | Evaluation harness | Prove quality before autonomy | Golden sets, rubrics, regression, red-team | AGT-01 | A17 | Eval runner | Test data synthetic/approved | Promotion requires recorded pass | MISSING | P1 | 7 | Design only |
 
 ## 15. SUP — AI assistant and support (6)
 
@@ -211,42 +210,42 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 | SUP-02 | Knowledge base and retrieval | Approved answers with citations | Audience-scoped articles; FTS retrieval; threshold | FND-02, CMS | A19/A21 | FTS5 | Approved content only; versioned | Unknown below threshold returns no answer | **PARTIAL** | P1 | 7 | FTS5 engine verified; no KB or retrieval layer |
 | SUP-03 | Customer chatbot | Grounded Q&A and escalation | Citations, refusal, scoped project reads, ticket tool | SUP-02, AI, SEC-04 | A21 | AI SDK (blocked) | No prompts/secrets/other customers | Red-team pass; no unsupported claim | **BLOCKED** | P1 | 7 | No keys; design only |
 | SUP-04 | Ticket system | Track and resolve support requests | Statuses, severity, timeline, attachments | PORT-01, FND-03 | A19 | Tickets module | Internal notes separated | Ticket lifecycle and audit complete | MISSING | P1 | 5 | None |
-| SUP-05 | Verified resolution | Prevent false closure | Evidence, customer confirmation or approved policy | SUP-04 | A19/A20 | Tickets module | Confirmation attributable | Unconfirmed tickets not counted resolved | PLANNED | P1 | 5 | Design only |
-| SUP-06 | Escalation and handoff | Route sensitive cases to humans | S1 bypass, legal/complaint/pricing routing | SUP-03/04 | A19/A21 | Policy gateway | No automated reply to legal threats | S1 reaches human and is logged | PLANNED | P1 | 5 | Design only |
+| SUP-05 | Verified resolution | Prevent false closure | Evidence, customer confirmation or approved policy | SUP-04 | A19/A20 | Tickets module | Confirmation attributable | Unconfirmed tickets not counted resolved | MISSING | P1 | 5 | Design only |
+| SUP-06 | Escalation and handoff | Route sensitive cases to humans | S1 bypass, legal/complaint/pricing routing | SUP-03/04 | A19/A21 | Policy gateway | No automated reply to legal threats | S1 reaches human and is logged | MISSING | P1 | 5 | Design only |
 
 ## 16. QA — Quality and delivery (6)
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| QA-01 | Unit and integration tests | Verify domain logic and APIs | Vitest suites, ephemeral DB, critical-path coverage | FND-03 | A17 | Vitest 5.1 | Synthetic data only | Coverage thresholds met | **PARTIAL** | P0 | 1 | 7 files / 32 tests pass (migrations, schema, policy, audit, logging, incidents, health, backup); coverage thresholds absent |
+| QA-01 | Unit and integration tests | Verify domain logic and APIs | Vitest suites, ephemeral DB, critical-path coverage | FND-03 | A17 | Vitest 5.1 | Synthetic data only | Coverage thresholds met | **PARTIAL** | P0 | 1 | 7 files / 47 tests pass (migrations, schema, policy, authorization, audit, logging, incidents, health, backup); coverage thresholds absent |
 | QA-02 | Broken-link checking | Catch dead links before release | Crawl internal links; report failures | WEB-01 | A17 | Linkinator 8.1 | Test environments only | Zero broken internal links | **VERIFIED** | P1 | 0 | Scanned a local two-page site successfully |
-| QA-03 | End-to-end automation | Verify critical journeys | Login, intake, upload, approvals, tickets | QA-01, DEP-02 | A17 | Puppeteer/CDP; Playwright (blocked locally) | Test accounts only | Journeys pass in CI | **PARTIAL** | P1 | 1 | Playwright smoke spec for shell + health defined for Linux; no CI run; Android launch blocked |
+| QA-03 | End-to-end automation | Verify critical journeys | Login, intake, upload, approvals, tickets | QA-01, DEP-02 | A17 | Puppeteer/CDP; Playwright (blocked locally) | Test accounts only | Journeys pass in CI | **PARTIAL** | P1 | 1 | Seven production-build Playwright checks cover shell, landmarks, responsive widths, 404, history, health and safe health fields; config starts `next start`; no Linux run; Android launch blocked |
 | QA-04 | Automated accessibility checks | Catch WCAG violations early | axe on key routes; serious/critical block | WEB-01, QA-03 | A17 | axe-core | No page content sent externally | Zero serious/critical on critical routes | **PARTIAL** | P0 | 1 | axe-core injected via CDP and detected critical `image-alt`; no site routes or blocking gate |
 | QA-05 | Visual regression and device lab | Detect visual change; real devices | Baseline screenshots; iOS/Android/desktop matrix | QA-03, DEP-02 | A17 | Diff tool/device lab (missing) | Test data only | Approved matrix passes; diffs reviewed | MISSING | P2 | 3 | No tooling or devices |
-| QA-06 | Independent QA gate | Prevent builder self-verification | Evidence-based verdict; blocking authority; separation | QA-01..05, SEC-06 | A17 | QA workspace | Reviewer cannot edit artefact | No release without independent QA record | PLANNED | P0 | 2 | Design only |
+| QA-06 | Independent QA gate | Prevent builder self-verification | Evidence-based verdict; blocking authority; separation | QA-01..05, SEC-06 | A17 | QA workspace | Reviewer cannot edit artefact | No release without independent QA record | MISSING | P0 | 2 | Design only |
 
 ## 17. SEC — Security and compliance (7)
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| SEC-01 | Threat model and controls | Known threats with owned controls | Maintain register; review per change | Architecture | A18 | Docs | Risk acceptance time-boxed | Every high threat has control/owner | PLANNED | P0 | 1 | Documented; not operationalised |
+| SEC-01 | Threat model and controls | Known threats with owned controls | Maintain register; review per change | Architecture | A18 | Docs | Risk acceptance time-boxed | Every high threat has control/owner | MISSING | P0 | 1 | Documented; not operationalised |
 | SEC-02 | Secrets management | Keep credentials out of code/logs | Env separation, secret store, rotation, scanning | DEP-01 | A18 | Secret manager (TBD) | Least privilege; no prod keys locally | Secret scan clean; rotation drill passes | MISSING | P0 | 1 | None configured |
-| SEC-03 | Upload security | Prevent malicious file execution | Allowlist, magic bytes, quarantine, attachment serving | INT-06 | A18 | Validation libs | No inline serving; access audited | Malicious corpus blocked | PLANNED | P0 | 4 | Design only |
-| SEC-04 | Prompt-injection defences | Untrusted content cannot change policy | Delimit data, allowlist tools, filter output, red-team | AGT-03, SUP-03 | A18 | Policy gateway | No secrets in context | Adversarial suite passes threshold | PLANNED | P1 | 7 | Design only |
-| SEC-05 | Audit trail | Accountability for consequential actions | Append-only events: actor, hash, request ID | FND-03 | A18 | Audit module | Immutable; access-controlled | Update/delete of audit row fails | **PARTIAL** | P0 | 1 | Append-only triggers, correlated writes and redacted details tested; no read access control, retention or tamper-evident chain |
-| SEC-06 | Authorization engine | Server-side, single-use, hash-bound customer approval and payment authorization | Verify action, hash, role, expiry, use; separate payment path | SEC-05, IAM-04 | A18 | Authz module | No agent self-authorization; dual control for payment/high risk | Replay/edit/role bypass rejected; unauthorized payment impossible | **PARTIAL** | P0 | 5 | Hash-bound, expiring, single-use restricted authorization and self-authorization rejection tested; dual-control thresholds, provider and customer approvals absent |
+| SEC-03 | Upload security | Prevent malicious file execution | Allowlist, magic bytes, quarantine, attachment serving | INT-06 | A18 | Validation libs | No inline serving; access audited | Malicious corpus blocked | MISSING | P0 | 4 | Design only |
+| SEC-04 | Prompt-injection defences | Untrusted content cannot change policy | Delimit data, allowlist tools, filter output, red-team | AGT-03, SUP-03 | A18 | Policy gateway | No secrets in context | Adversarial suite passes threshold | MISSING | P1 | 7 | Design only |
+| SEC-05 | Audit trail | Accountability for consequential actions | Append-only events: actor, hash, request ID | FND-03 | A18 | Audit module | Immutable; access-controlled | Update/delete of audit row fails | **PARTIAL** | P0 | 1 | Append-only triggers, correlated writes, denied-action audit rows and redacted details tested; no read access control, retention or tamper-evident chain |
+| SEC-06 | Authorization engine | Server-side, single-use, hash-bound customer approval and payment authorization | Verify action, hash, role, expiry, use; separate payment path | SEC-05, IAM-04 | A18 | Authz module | No agent self-authorization; dual control for payment/high risk | Replay/edit/role bypass rejected; unauthorized payment impossible | **PARTIAL** | P0 | 5 | Server-derived authority class, mandatory tool/scope, active-policy enforcement, unknown/expired/mismatched auth denial with audit, hash-bound single use and self-authorization rejection tested; dual-control thresholds, provider and customer approvals absent |
 | SEC-07 | Privacy and DSAR tooling | Honour access/erasure/retention | Data map, export, delete/anonymise, legal holds | SEC-05, FND-03 | A18 | Privacy module | Identity verification; audited | DSAR completed within legal deadline | MISSING | P1 | 5 | No legal basis/process configured |
 
 ## 18. DEP — Deployment and hosting (6)
 
 | ID | Capability | Description | Required behaviour | Dependencies | Agents | Tools | Data & security | Acceptance criteria | Status | Priority | Phase | Verification |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| DEP-01 | Environment topology | Separate dev/CI/preview/staging/prod | Isolated config, data, credentials | FND-08 | A14 | Hosting (TBD) | No prod data in dev; previews noindex | Environment matrix enforced | PLANNED | P0 | 2 | Design only |
-| DEP-02 | CI pipeline | Authoritative automated checks | Typecheck, lint, tests, build, E2E, a11y, audit | FND-09, repo | A14 | GitHub Actions workflow | Masked secrets; fork restrictions | Merge blocked on red CI | **PARTIAL** | P0 | 1 | Workflow defined for typecheck, lint, format, tests, backup, migration, build, E2E and audit; no remote/run/branch protection |
+| DEP-01 | Environment topology | Separate dev/CI/preview/staging/prod | Isolated config, data, credentials | FND-08 | A14 | Hosting (TBD) | No prod data in dev; previews noindex | Environment matrix enforced | MISSING | P0 | 2 | Design only |
+| DEP-02 | CI pipeline | Authoritative automated checks | Typecheck, lint, tests, build, E2E, a11y, audit | FND-09, repo | A14 | GitHub Actions workflow | Masked secrets; fork restrictions | Merge blocked on red CI | **PARTIAL** | P0 | 1 | Workflow pinned to action SHAs, Node 24.22.3, Ubuntu 24.04, least privilege, timeout/concurrency, encrypted-backup test, isolated fresh migration, CI database migration, production-build Playwright and failure artifacts; no remote/run/branch protection |
 | DEP-03 | Production hosting | Reliable public hosting | CDN/TLS, runtime, scaling, health | DEP-01, budget | A14 | Host (TBD) | Least privilege; WAF/rate limits | Load test and failover pass | MISSING | P0 | 2 | Not selected; Android rejected |
 | DEP-04 | Domain, DNS, TLS, email auth | Correct identity and deliverability | Canonical redirects, auto TLS, SPF/DKIM/DMARC | DEP-03, email | A14 | Registrar/DNS/email | MFA on registrar; DMARC enforcement | Mail authenticates; TLS A grade | MISSING | P0 | 2 | Domain/provider absent |
-| DEP-05 | Backup and restore | Recover from loss | Encrypted off-site backups; PITR; drills | DEP-03, FND-04 | A14 | Provider backup | Encrypted; access-controlled | Restore drill meets RPO/RTO | **PARTIAL** | P0 | 2 | Repository archive and SQLite `VACUUM INTO` backup/restore drills pass locally; off-site, encryption, PITR and RPO/RTO absent |
-| DEP-06 | Rollback and runbooks | Reversible releases and incidents | Artefact rollback, expand/contract migrations, runbooks | DEP-02/03 | A14 | Deploy tooling | Rollback authority defined | Rollback tested in staging | PLANNED | P0 | 2 | Design only |
+| DEP-05 | Backup and restore | Recover from loss | Encrypted off-site backups; PITR; drills | DEP-03, FND-04 | A14 | Provider backup | Encrypted; access-controlled | Restore drill meets RPO/RTO | **PARTIAL** | P0 | 2 | Repository archive, SQLite `VACUUM INTO`, AES-256-GCM bundle, tamper rejection and isolated restore drills pass locally; off-site, independent key custody, PITR and RPO/RTO absent |
+| DEP-06 | Rollback and runbooks | Reversible releases and incidents | Artefact rollback, expand/contract migrations, runbooks | DEP-02/03 | A14 | Deploy tooling | Rollback authority defined | Rollback tested in staging | MISSING | P0 | 2 | Design only |
 
 ## 19. MON — Monitoring and reporting (5)
 
@@ -254,7 +253,7 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | MON-01 | Uptime and health checks | Detect outages from outside | Key routes, DB/storage/worker probes, TLS/DNS | DEP-03 | A01 | Monitor (TBD) | No PII in probes | Alert fires within 3 failures | MISSING | P0 | 2 | None |
 | MON-02 | Error tracking | Group and triage exceptions | Server/client errors, release tagging, scrubbing | FND-06 | A01 | Tracker (TBD) | PII scrubbed; sampling | New error visible with release | MISSING | P1 | 2 | None |
-| MON-03 | Cost and usage tracking | Keep spend within caps | Record units/cost per run; aggregate per period | FND-05, AGT-04 | A01 | Usage table | Actual vs estimated labelled | Report reconciles with invoice | PLANNED | P0 | 1 | Design only |
+| MON-03 | Cost and usage tracking | Keep spend within caps | Record units/cost per run; aggregate per period | FND-05, AGT-04 | A01 | Usage table | Actual vs estimated labelled | Report reconciles with invoice | MISSING | P0 | 1 | Design only |
 | MON-04 | Dashboards and reports | Support decisions with facts | Owner/ops/site/agent/support views; cadence | MON-01..03 | A01 | Dashboard (TBD) | Role-scoped; no PII | Metrics reconcile with DB counts | MISSING | P1 | 2 | None |
 | MON-05 | Alerting and escalation | Route actionable signals | Severity, owner, channel, quiet hours, runbook | MON-01/02 | A01 | Alerting (TBD) | No sensitive payloads | Every alert has owner and runbook | MISSING | P0 | 2 | None |
 
@@ -277,20 +276,20 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
 | Media (tool level) | ImageMagick/FFmpeg version probes | 7.1.2 / 9.1 | No pipeline built |
 | CLI tooling | `next`, `vitest`, `eslint`, `prettier` versions | Present | CLI presence alone is not verification; Phase 1 build/test evidence is recorded below |
 
-### Phase 1 implementation evidence (2026-12-02)
+### Phase 1 implementation evidence (2026-12-02/03)
 
 | Capability | Probe | Result | Caveat |
 |---|---|---|---|
-| FND-03 | `npm run db:migrate` on fresh DB; re-run; checksum and rollback tests | Applied `[1]`, current version 1; re-run no-op; changed checksum rejected; failed migration rolled back | Nine foundation tables only |
+| FND-03 | `npm run db:migrate:fresh`; isolated v1→v2 upgrade; checksum and rollback tests | Applied `[1,2]`; re-run no-op; v1 working-DB copy upgraded with `[2]`; changed checksum rejected; failed migration rolled back | Nine foundation tables only |
 | FND-06 | `npm test` → config/logging suite | JSON line contains request ID; token, password and email redacted | No log store or retention |
 | FND-08 | `npm test` → config suite | Valid config parsed; missing/invalid values throw `ConfigurationError` | No secret manager |
-| FND-09 | `npx tsc --version`; `npm run typecheck`; `npm run build` | TypeScript `5.9.3`; both workspaces pass; webpack build 3/3 static pages | Linux CI unrun |
-| QA-01 | `npm test` | 7 files, 32 tests passed | No coverage thresholds |
-| QA-03 | Playwright spec defined for shell and health | Spec committed; Android cannot launch Playwright | No CI run |
-| SEC-05 | Audit tests and schema integrity tests | Audit/agent-action/health update and delete aborted; details redacted | No read access control |
-| SEC-06 | Policy/authorization tests | Class B/C blocked, D escalated; hash-bound single use; self-authorization rejected | No dual control or provider |
-| DEP-02 | `.github/workflows/phase-1-ci.yml` | Workflow covers install, checks, tests, migration, build, E2E and audit | No remote or run |
-| DEP-05 | `npm run test:backup`; `npm run db:backup` | Source archive restored with matching checksum; SQLite `VACUUM INTO` copy passed integrity check | On-device only; no PITR |
+| FND-09 | `npx tsc --version`; `npm run typecheck`; `npm run build`; isolated production server smoke | TypeScript `5.9.3`; both workspaces pass; webpack build 3/3 static pages; `/` 200, `/api/health` healthy, unknown route 404 | Linux CI unrun |
+| QA-01 | `npm test` | 7 files, 47 tests passed | No coverage thresholds |
+| QA-03 | Seven production-build Playwright checks; Android launch attempt | Suite covers shell, landmarks, responsive widths, 404, history, health and safe fields; config starts `next start`; Android fails `Unsupported platform: android` | No Linux CI run |
+| SEC-05 | Audit tests and schema integrity tests | Audit/agent-action/health/policy update and delete aborted; denied actions audited; details redacted | No read access control |
+| SEC-06 | Policy/authorization and direct-SQL probes | Caller mislabel, omitted tool/scope, out-of-policy action, unknown/expired/mismatched authorization and self-authorization all denied; valid authorization still cannot execute | No dual control, provider or customer approvals |
+| DEP-02 | `.github/workflows/phase-1-ci.yml`; `npm run ci` | Workflow pins action SHAs, uses Ubuntu 24.04/Node 24.22.3, least privilege, timeout/concurrency, encrypted backup test, production E2E and artifacts; local chain exit 0 | No remote or run |
+| DEP-05 | `npm run test:backup`; `npm run test:encrypted-backup`; `npm run db:backup`; isolated production smoke | Source and DB archive/restore, excluded paths, AES-256-GCM round trip, tamper rejection and isolated DB restore pass locally | On-device only; no off-site destination, key custody or PITR |
 
 ### Reproduced failures
 
@@ -346,7 +345,7 @@ DEP-03 hosting ── DEP-04 DNS/TLS/email ── DEP-05 backups ── MON-01 u
   both named.
 - **BLOCKED** requires a reproduced failure or a named absent dependency; it is not a synonym for
   "not started".
-- **PLANNED** requires a design reference and a phase; otherwise it is **MISSING**.
+- **MISSING** covers designed-but-unbuilt work; a design reference is not implementation.
 - Any change to the five service levels, approval rules or proof policy is a locked-decision change
   and must be recorded in `ARCHITECTURE_DECISIONS.md`.
 

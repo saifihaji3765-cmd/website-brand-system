@@ -196,6 +196,383 @@ describe("policy and authority engine", () => {
 
     db.close();
   });
+
+  it("rejects a caller-declared class that conflicts with server classification", () => {
+    const { db, agentId } = seedFoundation(createTestDatabase());
+
+    const action = recordAgentAction(db, {
+      agentId,
+      actionType: "charge",
+      authorityClass: "A",
+      subjectType: "invoice",
+      subjectId: "inv-labeled-a",
+      requestId: "req-mislabeled-class",
+    });
+
+    expect(action.decision).toBe("blocked");
+    expect(action.authorityClass).toBe("B");
+    expect(action.reason).toMatch(/does not match server classification/);
+
+    const row = db
+      .prepare("SELECT authority_class, decision FROM agent_actions WHERE id = ?")
+      .get(action.id) as { authority_class: string; decision: string };
+    expect(row).toEqual({ authority_class: "B", decision: "blocked" });
+    expect(getAuditEventsByRequestId(db, "req-mislabeled-class")).toHaveLength(1);
+    db.close();
+  });
+
+  it("denies class A actions that omit the tool name", () => {
+    const { db, agentId } = seedFoundation(createTestDatabase());
+
+    const action = recordAgentAction(db, {
+      agentId,
+      actionType: "crm.read",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-no-tool",
+      requestId: "req-no-tool",
+      requestedDataScopes: ["crm"],
+    });
+
+    expect(action.decision).toBe("blocked");
+    expect(action.reason).toMatch(/toolName is required/);
+    db.close();
+  });
+
+  it("denies class A actions that omit or malform the requested data scopes", () => {
+    const { db, agentId } = seedFoundation(createTestDatabase());
+
+    const missing = recordAgentAction(db, {
+      agentId,
+      actionType: "crm.read",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-no-scope",
+      requestId: "req-no-scope",
+      toolName: "crm.read",
+    });
+    expect(missing.decision).toBe("blocked");
+    expect(missing.reason).toMatch(/requestedDataScopes is required/);
+
+    const malformed = recordAgentAction(db, {
+      agentId,
+      actionType: "crm.read",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-bad-scope",
+      requestId: "req-bad-scope",
+      toolName: "crm.read",
+      requestedDataScopes: ["crm", ""],
+    });
+    expect(malformed.decision).toBe("blocked");
+    expect(malformed.reason).toMatch(/non-empty strings/);
+    db.close();
+  });
+
+  it("enforces the active policy routineActions list", () => {
+    const { db, agentId } = seedFoundation(createTestDatabase());
+
+    const action = recordAgentAction(db, {
+      agentId,
+      actionType: "crm.export_all",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-export",
+      requestId: "req-policy-action",
+      toolName: "crm.read",
+      requestedDataScopes: ["crm"],
+    });
+
+    expect(action.decision).toBe("blocked");
+    expect(action.reason).toMatch(/not permitted by the active policy/);
+    db.close();
+  });
+
+  it("blocks unregistered tools and unregistered action types", () => {
+    const { db, agentId } = seedFoundation(createTestDatabase());
+
+    const unregisteredTool = recordAgentAction(db, {
+      agentId,
+      actionType: "crm.read",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-unknown-tool",
+      requestId: "req-unknown-tool",
+      toolName: "unknown.tool",
+      requestedDataScopes: ["crm"],
+    });
+    expect(unregisteredTool.decision).toBe("blocked");
+    expect(unregisteredTool.reason).toMatch(/does not match server classification/);
+
+    const unregisteredAction = recordAgentAction(db, {
+      agentId,
+      actionType: "unknown.action",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-unknown-action",
+      requestId: "req-unknown-action",
+      toolName: "crm.read",
+      requestedDataScopes: ["crm"],
+    });
+    expect(unregisteredAction.decision).toBe("blocked");
+    expect(unregisteredAction.reason).toMatch(/does not match server classification/);
+    db.close();
+  });
+
+  it("rejects financial, legal, destructive and unregistered tools at registration", () => {
+    const { db, policyVersionId } = seedFoundation(createTestDatabase());
+
+    for (const toolName of [
+      "billing.submit",
+      "invoice.settle",
+      "stripe.transfer",
+      "ledger.debit",
+      "payment.execute",
+      "contract.sign",
+      "crm.delete_all",
+      "unknown.tool",
+    ]) {
+      expect(() =>
+        registerAgent(db, {
+          key: `rejected-${toolName}`,
+          name: "Rejected agent",
+          purpose: "Test",
+          currentPolicyVersionId: policyVersionId,
+          toolAllowlist: [toolName],
+          dataScopes: ["crm"],
+        }),
+      ).toThrow(PolicyBlockedError);
+    }
+
+    db.close();
+  });
+
+  it("rejects registration against a draft policy and actions using another policy", () => {
+    const { db, agentId, policyId } = seedFoundation(createTestDatabase());
+    const draft = createPolicyVersion(db, {
+      policyId,
+      version: 2,
+      content: { routineActions: ["crm.read"] },
+      authoredBy: "author",
+      approvedBy: "owner",
+      status: "draft",
+    });
+
+    expect(() =>
+      registerAgent(db, {
+        key: "draft-agent",
+        name: "Draft agent",
+        purpose: "Test",
+        currentPolicyVersionId: draft.id,
+        toolAllowlist: ["crm.read"],
+        dataScopes: ["crm"],
+      }),
+    ).toThrow(PolicyBlockedError);
+
+    const otherPolicy = createPolicy(db, { key: "other-policy", name: "Other policy" });
+    const otherVersion = createPolicyVersion(db, {
+      policyId: otherPolicy.id,
+      version: 1,
+      content: { routineActions: ["crm.read"] },
+      authoredBy: "author",
+      approvedBy: "owner",
+      status: "active",
+    });
+
+    expect(() =>
+      recordAgentAction(db, {
+        agentId,
+        actionType: "crm.read",
+        authorityClass: "A",
+        subjectType: "contact",
+        subjectId: "contact-other-policy",
+        requestId: "req-other-policy",
+        policyVersionId: otherVersion.id,
+        toolName: "crm.read",
+        requestedDataScopes: ["crm"],
+      }),
+    ).toThrow(PolicyBlockedError);
+
+    db.close();
+  });
+
+  it("records a controlled denial for an unknown authorization id", () => {
+    const { db, agentId } = seedFoundation(createTestDatabase());
+    const hash = subjectHash("invoice-unknown-auth");
+
+    const action = recordAgentAction(db, {
+      agentId,
+      actionType: "charge",
+      authorityClass: "B",
+      subjectType: "invoice",
+      subjectId: "inv-unknown-auth",
+      subjectHash: hash,
+      requestId: "req-unknown-auth",
+      authorizationRequestId: "authz_missing",
+    });
+
+    expect(action.decision).toBe("blocked");
+    expect(action.reason).toMatch(/unknown authorization request/i);
+
+    const row = db
+      .prepare("SELECT decision, authorization_request_id FROM agent_actions WHERE id = ?")
+      .get(action.id) as { decision: string; authorization_request_id: string | null };
+    expect(row).toEqual({ decision: "blocked", authorization_request_id: null });
+    expect(getAuditEventsByRequestId(db, "req-unknown-auth")).toHaveLength(1);
+    db.close();
+  });
+
+  it("records controlled denials for authorization bound to a different subject or action", () => {
+    const { db, agentId } = seedFoundation(createTestDatabase());
+    const hash = subjectHash("invoice-bound");
+    const request = createAuthorizationRequest(db, {
+      actionType: "charge",
+      amountMinor: 900,
+      currency: "USD",
+      counterparty: "Vendor",
+      purpose: "Bound authorization",
+      subjectType: "invoice",
+      subjectId: "inv-bound",
+      subjectHash: hash,
+      requestedByType: "agent",
+      requestedById: "agent-requester",
+      requestId: "req-bound-create",
+    });
+    authorizeAuthorizationRequest(db, {
+      authorizationId: request.id,
+      authorizedByType: "owner",
+      authorizedById: "owner-1",
+      requestId: "req-bound-authorize",
+    });
+
+    const wrongSubject = recordAgentAction(db, {
+      agentId,
+      actionType: "charge",
+      authorityClass: "B",
+      subjectType: "invoice",
+      subjectId: "inv-other",
+      subjectHash: hash,
+      requestId: "req-bound-subject",
+      authorizationRequestId: request.id,
+    });
+    expect(wrongSubject.decision).toBe("blocked");
+    expect(wrongSubject.reason).toMatch(/subject does not match/i);
+    expect(getAuditEventsByRequestId(db, "req-bound-subject")).toHaveLength(1);
+
+    const wrongHash = recordAgentAction(db, {
+      agentId,
+      actionType: "charge",
+      authorityClass: "B",
+      subjectType: "invoice",
+      subjectId: "inv-bound",
+      subjectHash: subjectHash("different-invoice"),
+      requestId: "req-bound-hash",
+      authorizationRequestId: request.id,
+    });
+    expect(wrongHash.decision).toBe("blocked");
+    expect(wrongHash.reason).toMatch(/subject hash does not match/i);
+
+    const wrongAction = recordAgentAction(db, {
+      agentId,
+      actionType: "refund",
+      authorityClass: "B",
+      subjectType: "invoice",
+      subjectId: "inv-bound",
+      subjectHash: hash,
+      requestId: "req-bound-action",
+      authorizationRequestId: request.id,
+    });
+    expect(wrongAction.decision).toBe("blocked");
+    expect(wrongAction.reason).toMatch(/action type does not match/i);
+
+    const rows = db
+      .prepare(
+        `SELECT authorization_request_id, decision FROM agent_actions
+         WHERE request_id IN ('req-bound-subject', 'req-bound-hash', 'req-bound-action')
+         ORDER BY request_id`,
+      )
+      .all() as Array<{ authorization_request_id: string | null; decision: string }>;
+    expect(rows).toHaveLength(3);
+    expect(rows.every((row) => row.authorization_request_id === request.id)).toBe(true);
+    expect(rows.every((row) => row.decision === "blocked")).toBe(true);
+    db.close();
+  });
+
+  it("records an audit trail for denied tools and data scopes", () => {
+    const { db, agentId } = seedFoundation(createTestDatabase());
+
+    const deniedTool = recordAgentAction(db, {
+      agentId,
+      actionType: "crm.read",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-denied-tool",
+      requestId: "req-audit-denied-tool",
+      toolName: "payment.execute",
+      requestedDataScopes: ["crm"],
+    });
+    expect(deniedTool.decision).toBe("blocked");
+    expect(getAuditEventsByRequestId(db, "req-audit-denied-tool")).toHaveLength(1);
+
+    const deniedScope = recordAgentAction(db, {
+      agentId,
+      actionType: "crm.read",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-denied-scope",
+      requestId: "req-audit-denied-scope",
+      toolName: "crm.read",
+      requestedDataScopes: ["billing"],
+    });
+    expect(deniedScope.decision).toBe("blocked");
+    expect(getAuditEventsByRequestId(db, "req-audit-denied-scope")).toHaveLength(1);
+    db.close();
+  });
+
+  it("records a controlled denial for an expired authorization", () => {
+    const { db, agentId } = seedFoundation(createTestDatabase());
+    const hash = subjectHash("invoice-expired");
+    const request = createAuthorizationRequest(db, {
+      actionType: "charge",
+      amountMinor: 1500,
+      currency: "USD",
+      counterparty: "Vendor",
+      purpose: "Expired test",
+      subjectType: "invoice",
+      subjectId: "inv-expired",
+      subjectHash: hash,
+      requestedByType: "agent",
+      requestedById: "agent-requester",
+      requestId: "req-expired-create",
+      expiresInMinutes: 30,
+    });
+    authorizeAuthorizationRequest(db, {
+      authorizationId: request.id,
+      authorizedByType: "owner",
+      authorizedById: "owner-1",
+      requestId: "req-expired-authorize",
+    });
+    db.prepare(`UPDATE authorization_requests SET expires_at = ? WHERE id = ?`).run(
+      "2000-01-01T00:00:00.000Z",
+      request.id,
+    );
+
+    const action = recordAgentAction(db, {
+      agentId,
+      actionType: "charge",
+      authorityClass: "B",
+      subjectType: "invoice",
+      subjectId: "inv-expired",
+      subjectHash: hash,
+      requestId: "req-expired-action",
+      authorizationRequestId: request.id,
+    });
+
+    expect(action.decision).toBe("blocked");
+    expect(action.reason).toMatch(/expired/);
+    expect(getAuditEventsByRequestId(db, "req-expired-action")).toHaveLength(1);
+    db.close();
+  });
 });
 
 describe("restricted financial authorization", () => {

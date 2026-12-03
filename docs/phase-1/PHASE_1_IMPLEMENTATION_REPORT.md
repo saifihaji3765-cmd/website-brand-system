@@ -6,6 +6,7 @@
 | Version | 1.0 |
 | Date | 2026-12-02 |
 | Status | **PHASE 1 IMPLEMENTED — AWAITING INDEPENDENT REVIEW** |
+| Superseding evidence | `PHASE_1A_REMEDIATION_REPORT.md` — test counts and security controls in this report are historical; use the Phase 1A report for current remediation evidence |
 | Scope | Engineering foundation: repository, backup, build, schema, policy/authority records, audit, logging, incidents, health, tests, Linux CI definition |
 | Baseline commit | `f4d1c58` — `chore: baseline Phase 1 engineering foundation` |
 | Evidence commit | `e4789c7` — `docs: record Phase 1 implementation evidence` |

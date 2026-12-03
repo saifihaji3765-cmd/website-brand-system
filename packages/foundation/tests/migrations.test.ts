@@ -11,15 +11,15 @@ describe("migration runner", () => {
     const db = openDatabase(":memory:");
 
     const first = runMigrations(db);
-    expect(first.applied).toEqual([1]);
+    expect(first.applied).toEqual([1, 2]);
     expect(first.alreadyApplied).toEqual([]);
-    expect(first.currentVersion).toBe(1);
-    expect(getAppliedMigrations(db)).toHaveLength(1);
+    expect(first.currentVersion).toBe(2);
+    expect(getAppliedMigrations(db)).toHaveLength(2);
 
     const second = runMigrations(db);
     expect(second.applied).toEqual([]);
-    expect(second.alreadyApplied).toEqual([1]);
-    expect(second.currentVersion).toBe(1);
+    expect(second.alreadyApplied).toEqual([1, 2]);
+    expect(second.currentVersion).toBe(2);
 
     db.close();
   });

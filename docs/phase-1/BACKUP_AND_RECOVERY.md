@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | P1-BACKUP-01 |
-| Version | 1.0 |
-| Date | 2026-12-02 |
-| Status | Local backup and restore verified; off-device copy pending owner action |
+| Version | 1.2 |
+| Date | 2026-12-03 |
+| Status | Local plaintext and encrypted backup/restore verified; off-device copy pending owner action |
 | Scope | Repository source archives and SQLite foundation database |
 | Backup location used | `/data/data/com.termux/files/usr/tmp/opencode/backups/` |
 | Related | `PHASE_1_IMPLEMENTATION_REPORT.md`, `DATABASE_SCHEMA_REFERENCE.md`, `BUILD_AND_CI_RUNBOOK.md` |
@@ -21,6 +21,7 @@
 | Asset | Method | Tool |
 |---|---|---|
 | Repository source | Compressed tar archive excluding generated/dependency data | `scripts/backup-repository.sh` |
+| Encrypted bundle | AES-256-GCM encrypted source archive plus optional SQLite copy with checksums | `scripts/encrypted-backup.sh` / `scripts/encrypted-backup.mjs` |
 | Foundation database | SQLite `VACUUM INTO` consistent copy | `npm run db:backup` / `backupDatabase()` |
 | Pre-Phase 1 workspace | Full verified archive before implementation | Recorded in §2 |
 
@@ -35,7 +36,7 @@ build output and generated browser artefacts.
 |---|---|
 | Archive | `/data/data/com.termux/files/usr/tmp/opencode/backups/website-brand-pre-phase1-20261202T190632.tar.gz` |
 | SHA-256 | `03087148787052684ca96cc5cee1c4ac7736c615d91808869889dc32ca68dc62` |
-| Contents | Architecture docs, toolbox manifest/reports, empty project folders; no dependency trees, local databases, logs or secrets |
+| Contents | Full pre-implementation workspace, including `toolbox/node_modules` and `.venv` dependency trees; no local database, `.env` or logs |
 | Restore test | Extracted into a temporary directory; zero path/hash differences; no path traversal |
 
 This archive is the recovery point for the pre-implementation workspace.
@@ -63,7 +64,8 @@ The script writes:
 <archive>.tar.gz.list
 ```
 
-It prints a JSON summary with source, archive, checksum and entry count.
+It prints a JSON summary with source, archive, checksum and entry count, and verifies the archive
+with `gzip -t` and `sha256sum -c` before returning success.
 
 ### 3.2 Excluded content
 
@@ -73,12 +75,18 @@ It prints a JSON summary with source, archive, checksum and entry count.
 | `.next/`, `out/`, `dist/`, `coverage/`, `.turbo/` | Build and test output |
 | `.data/`, `*.db`, `*.sqlite*` | Local databases; backed up separately |
 | `logs/`, `*.log` | Local runtime logs |
+| `.env`, `.env.*` | Local environment values and secrets |
 | `playwright-report/`, `test-results/`, `browser-profiles/`, `lighthouse-report/` | Generated test evidence |
 | `toolbox/storage/` | Local research state |
 
 `.git/` is **not** excluded, so a backup taken after repository initialisation includes Git
 history. The pre-implementation archive in §2 was created before Git initialisation and therefore
 does not contain `.git/`.
+
+The earlier verified Phase 1 archive in §3.3 included three `toolbox/storage/` files despite this
+document listing that path as excluded. Phase 1A adds the exclusion to the script and
+`npm run test:backup` now asserts that dependency trees, build output, logs, `.env`, `.env.*`,
+`toolbox/storage/`, databases and loose `*.log` files are absent before and after restore.
 
 ### 3.3 Verified Phase 1 archive
 
@@ -124,6 +132,45 @@ over the only copy.
 
 ---
 
+### 3.5 Encrypted portable bundle
+
+The plaintext tar archive is useful locally but must not be moved off-device unencrypted. The
+encrypted bundle wraps the source archive and, when `DATABASE_PATH` is supplied, a consistent
+SQLite copy.
+
+```bash
+npm run backup:keygen -- /secure/path/website-brand-backup.key
+chmod 600 /secure/path/website-brand-backup.key
+
+DATABASE_PATH=/absolute/path/.data/foundation.db \
+  npm run backup:encrypt -- /secure/path/website-brand-backup.key /secure/backups
+
+npm run backup:decrypt -- \
+  /secure/path/website-brand-backup.key \
+  /secure/backups/website-brand-backup-<timestamp>.tar.gz.enc \
+  /secure/restore-drill
+```
+
+| Property | Implementation |
+|---|---|
+| Encryption | AES-256-GCM with a random 96-bit IV and authenticated header |
+| Key | 32 random bytes, mode `0600`, must be outside the repository; group/other access is rejected |
+| Integrity | GCM authentication tag plus SHA-256 of the plaintext archive and the encrypted file |
+| Bundle | Source archive, source checksum/listing and optional `foundation.db` plus checksum |
+| Transport | `<bundle>.sha256` is written beside the encrypted file |
+| Restore | Verifies checksum, decrypts, restores source into `target/source`, copies DB into `target/database` |
+| Isolation | Refuses non-empty targets and targets inside the repository; never writes the working database |
+
+The regression test `npm run test:encrypted-backup` creates synthetic source and database fixtures,
+round-trips them, checks excluded paths, verifies database content and confirms that a one-byte
+tamper is rejected. It passed locally on 2026-12-03.
+
+Key custody is not yet assigned. The encrypted file and its key are still on the same device, so
+device loss still destroys both. Off-device backup remains **BLOCKED** until the owner approves a
+destination, account ownership, key escrow/custody and a restore-drill cadence.
+
+---
+
 ## 4. Database backup
 
 ### 4.1 Create
@@ -149,13 +196,34 @@ copying `-wal` or `-shm` sidecars. The checksum is SHA-256 over the resulting fi
 sqlite3 /path/to/backups/foundation-db-20261202.db \
   "PRAGMA integrity_check; SELECT MAX(version) FROM schema_migrations;"
 # ok
-# 1
+# 2
 ```
 
 The automated test `packages/foundation/tests/backup.test.ts` also restores the copy, queries
 records, checks `PRAGMA integrity_check = ok`, and confirms audit details remain redacted.
 
-### 4.3 Restore
+### 4.3 Phase 1A isolated migration drill
+
+The working database was backed up and left untouched. A copy was upgraded to migration `2`, then
+backed up and restored again:
+
+| Step | Value |
+|---|---|
+| Working database SHA-256 before and after the drill | `db3e4ada0d3229ef79264b9b60bfbaa649c96fcc3eff60c79ac662116b8957b7` |
+| Pre-migration backup SHA-256 | `79c9c6c48da902ee88edab1d1ab8f1877740f228cb3c9367735fab9bb63a220e` |
+| Isolated upgrade output | `applied: [2]`, `alreadyApplied: [1]`, `currentVersion: 2` |
+| Post-migration backup SHA-256 | `35ae0f4cb99434c7e520375b4f92bc1c31f2d83ec2ab0b75595cee5f047640c7` |
+| Integrity and restore checks | `ok`; 10 tables; 12 triggers; 2 health rows |
+| Restored copy SHA-256 | identical to the post-migration backup |
+
+The drill proves upgrade and restore mechanics without overwriting the only working database. A
+later local application smoke test appended two health observations to the working database; its
+schema version remained `1` and its integrity check remained `ok`. No migration or restore wrote to
+the working path. The current working database SHA-256 recorded on 2026-12-03 before and after the
+execution pass is `64136f4860569e3eecc37c0324644f325dea859872cb7531645364088a4e218d`; the hash above is
+the earlier Phase 1A drill value and is retained as historical evidence.
+
+### 4.4 Restore
 
 The backup is a complete SQLite database file:
 
@@ -188,6 +256,8 @@ SQLite WAL sidecars from the old database must not be mixed with the restored fi
 | Accidental dependency change | Restore `package.json` and `package-lock.json`, run `npm ci` |
 | Secret committed | Rotate the secret first; remove from history only with an approved plan; assume exposure |
 | Device lost | Restore repository and database archives to a new environment; reinstall dependencies; re-run migrations and tests |
+| Encrypted bundle restore | Decrypt into a new empty directory outside the repository, verify source and database checksums, run integrity checks, then inspect before switching |
+| Lost encryption key | **Not recoverable** unless an approved escrow copy exists; preserve key custody and test escrow before relying on the backup |
 | Off-device loss | **Not covered** — the verified archives currently exist on the same device only |
 
 ---
@@ -205,9 +275,10 @@ Phase 1 does not define production retention. Before production use, the owner m
 - deletion and legal-hold handling,
 - restore-drill cadence and evidence retention.
 
-**Current gap:** the verified archives are on-device only. Copy the pre-Phase 1 archive, the Phase 1
-source archive and the database backup to an owner-approved encrypted destination, then record the
-destination and checksum outside the repository.
+**Current gap:** the verified plaintext and encrypted archives are on-device only. The encrypted
+bundle is ready for transfer, but no remote destination, account, billing or key custody has been
+approved. Do not call off-device backup complete until an encrypted copy is stored remotely, the
+key is held separately, and a clean restore is exercised from that remote copy.
 
 ---
 
@@ -217,6 +288,7 @@ destination and checksum outside the repository.
 - Never delete the only backup.
 - Never commit an archive, database, `.env` or credential.
 - Verify a restore, not only archive creation.
+- Keep the encryption key outside the repository and never include it in a backup, shell history or chat log.
 - Keep checksums with archives and record them in the change log.
 - Do not run `git clean -fdx`, `rm -rf` or `npm audit fix --force` without a verified restore point.
 - Treat a committed secret as compromised and rotate it.

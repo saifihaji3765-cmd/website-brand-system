@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { recordAgentAction, sha256 } from "../src/index.js";
 import { createTestDatabase, seedFoundation, subjectHash } from "./helpers.js";
 
 describe("schema integrity", () => {
@@ -123,6 +124,86 @@ describe("schema integrity", () => {
         .run(subjectHash("invoice-1")),
     ).toThrow(/CHECK/i);
 
+    db.close();
+  });
+
+  it("rejects direct update and delete of policy versions", () => {
+    const { db, policyVersionId } = seedFoundation(createTestDatabase());
+
+    expect(() =>
+      db
+        .prepare(`UPDATE policy_versions SET content_json = '{}' WHERE id = ?`)
+        .run(policyVersionId),
+    ).toThrow(/append-only/);
+    expect(() =>
+      db.prepare(`DELETE FROM policy_versions WHERE id = ?`).run(policyVersionId),
+    ).toThrow(/append-only/);
+
+    db.close();
+  });
+
+  it("blocks actions when policy content does not match its recorded hash", () => {
+    const db = createTestDatabase();
+    db.prepare(
+      `INSERT INTO policies (id, key, name) VALUES ('pol_hash', 'hash-policy', 'Hash')`,
+    ).run();
+    db.prepare(
+      `INSERT INTO policy_versions (
+         id, policy_id, version, status, content_json, content_hash, authored_by, approved_by
+       ) VALUES ('pv_hash', 'pol_hash', 1, 'active', ?, ?, 'author', 'owner')`,
+    ).run('{"routineActions":["crm.read"]}', "0".repeat(64));
+    db.prepare(
+      `INSERT INTO agents (
+         id, key, name, purpose, current_policy_version_id, tool_allowlist_json, data_scope_json
+       ) VALUES ('agt_hash', 'hash-agent', 'Hash agent', 'Test', 'pv_hash', '["crm.read"]', '{"scopes":["crm"]}')`,
+    ).run();
+
+    const action = recordAgentAction(db, {
+      agentId: "agt_hash",
+      actionType: "crm.read",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-1",
+      requestId: "req-policy-hash",
+      toolName: "crm.read",
+      requestedDataScopes: ["crm"],
+    });
+
+    expect(action.decision).toBe("blocked");
+    expect(action.reason).toMatch(/hash/i);
+    db.close();
+  });
+
+  it("fails closed when active policy content has no valid routineActions", () => {
+    const db = createTestDatabase();
+    const content = JSON.stringify({ routineActions: "crm.read" });
+    db.prepare(
+      `INSERT INTO policies (id, key, name) VALUES ('pol_bad', 'bad-policy', 'Bad')`,
+    ).run();
+    db.prepare(
+      `INSERT INTO policy_versions (
+         id, policy_id, version, status, content_json, content_hash, authored_by, approved_by
+       ) VALUES ('pv_bad', 'pol_bad', 1, 'active', ?, ?, 'author', 'owner')`,
+    ).run(content, sha256(content));
+    db.prepare(
+      `INSERT INTO agents (
+         id, key, name, purpose, current_policy_version_id, tool_allowlist_json, data_scope_json
+       ) VALUES ('agt_bad', 'bad-agent', 'Bad agent', 'Test', 'pv_bad', '["crm.read"]', '{"scopes":["crm"]}')`,
+    ).run();
+
+    const action = recordAgentAction(db, {
+      agentId: "agt_bad",
+      actionType: "crm.read",
+      authorityClass: "A",
+      subjectType: "contact",
+      subjectId: "contact-1",
+      requestId: "req-policy-shape",
+      toolName: "crm.read",
+      requestedDataScopes: ["crm"],
+    });
+
+    expect(action.decision).toBe("blocked");
+    expect(action.reason).toMatch(/routineActions/);
     db.close();
   });
 });

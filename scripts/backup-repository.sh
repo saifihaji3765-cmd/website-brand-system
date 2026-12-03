@@ -31,6 +31,10 @@ EXCLUDES=(
   --exclude=.turbo
   --exclude=.data
   --exclude=logs
+  --exclude='*.log'
+  --exclude=toolbox/storage
+  --exclude=.env
+  --exclude='.env.*'
   --exclude=playwright-report
   --exclude=test-results
   --exclude=browser-profiles
@@ -46,8 +50,11 @@ tar "${EXCLUDES[@]}" -czf "$DESTINATION" -C "$SOURCE_DIR" .
 (
   cd "$(dirname "$DESTINATION")"
   sha256sum "$(basename "$DESTINATION")" > "$(basename "$DESTINATION").sha256"
+  sha256sum -c "$(basename "$DESTINATION").sha256"
 )
+gzip -t "$DESTINATION"
 tar -tzf "$DESTINATION" > "$DESTINATION.list"
+test -s "$DESTINATION.list"
 
 printf '{\n'
 printf '  "source": "%s",\n' "$SOURCE_DIR"

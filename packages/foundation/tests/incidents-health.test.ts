@@ -144,6 +144,70 @@ describe("incident lifecycle", () => {
     db.close();
   });
 
+  it("rejects direct modification of verified and closed incident evidence", () => {
+    const db = createTestDatabase();
+    const incident = createVerifyingIncident(db);
+
+    verifyIncident(db, {
+      incidentId: incident.id,
+      verifiedBy: "reviewer",
+      passed: true,
+      evidence: { health: "healthy" },
+      requestId: "req-immutable-verify",
+      summary: "Verified evidence",
+    });
+
+    expect(() =>
+      db
+        .prepare(`UPDATE incidents SET resolution_evidence_json = '{"tampered":true}' WHERE id = ?`)
+        .run(incident.id),
+    ).toThrow(/immutable/);
+    expect(() =>
+      db
+        .prepare(`UPDATE incidents SET customer_safe_summary = 'tampered' WHERE id = ?`)
+        .run(incident.id),
+    ).toThrow(/immutable/);
+
+    transitionIncident(db, {
+      incidentId: incident.id,
+      to: "closed",
+      actorType: "owner",
+      actorId: "owner-1",
+      requestId: "req-immutable-close",
+      reason: "Verified resolution accepted",
+    });
+
+    expect(() =>
+      db
+        .prepare(`UPDATE incidents SET resolution_summary = 'tampered' WHERE id = ?`)
+        .run(incident.id),
+    ).toThrow(/immutable/);
+    expect(() => db.prepare(`DELETE FROM incidents WHERE id = ?`).run(incident.id)).toThrow(
+      /cannot be deleted/,
+    );
+    expect(() =>
+      db
+        .prepare(`UPDATE incidents SET verification_status = 'pending' WHERE id = ?`)
+        .run(incident.id),
+    ).toThrow(/immutable/);
+
+    transitionIncident(db, {
+      incidentId: incident.id,
+      to: "reopened",
+      actorType: "owner",
+      actorId: "owner-1",
+      requestId: "req-immutable-reopen",
+      reason: "Reinvestigate",
+    });
+    expect(() =>
+      db
+        .prepare(`UPDATE incidents SET resolution_evidence_json = '{"tampered":true}' WHERE id = ?`)
+        .run(incident.id),
+    ).toThrow(/immutable/);
+
+    db.close();
+  });
+
   it("redacts sensitive values from the customer-safe summary", () => {
     const db = createTestDatabase();
     const incident = createVerifyingIncident(db);
